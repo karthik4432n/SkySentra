@@ -51,6 +51,7 @@
     tilesFailedLive: false,
     tilesFailedDetour: false,
     cachedVoices: [],
+    customRoute: null,
     liveMap: null,
     liveLayers: {},
     detourMap: null,
@@ -62,7 +63,7 @@
   }
 
   function activeRoutes() {
-    return activeCity().routes || SNAP.routes;
+    return (state.customRoute && state.customRoute.routes) ? state.customRoute.routes : (activeCity().routes || SNAP.routes);
   }
 
   function activeWorldPop() {
@@ -609,6 +610,7 @@
     $('det-receptor-count').textContent = state.affectedReceptors.length + ' site' + (state.affectedReceptors.length === 1 ? '' : 's');
     $('det-cone-sub').textContent = cone.lengthKm.toFixed(1) + ' km ' + dir + ' cone' + (bd ? ' · ' + bd : ' · 0 mapped sites');
     renderExposureList($('det-receptor-list'), state.affectedReceptors);
+    updateWhatsAppLinks();
   }
 
   function statusBadgeClass(st) {
@@ -826,6 +828,188 @@
 
     renderBacktest();
     updateVoiceTranscript();
+    updateWhatsAppLinks();
+  }
+
+  function updateWhatsAppLinks() {
+    const cl = state.selectedCluster;
+    const dir = compassDir(state.liveCone.downwindDeg);
+    const s = state.shortScore;
+    const d = state.detourScore;
+    const detourBetter = d.exposureMin < s.exposureMin;
+    const saved = Math.max(0, s.exposureMin - d.exposureMin);
+    const shortSaved = Math.max(0, d.exposureMin - s.exposureMin);
+    const first = state.affectedReceptors[0];
+    const rts = activeRoutes();
+    const routeSummary = detourBetter
+      ? 'Clean detour (' + rts.detour.distanceKm.toFixed(1) + ' km) saves ' + saved.toFixed(1) + ' min smoke vs shortest (' + rts.shortest.distanceKm.toFixed(1) + ' km)'
+      : (d.exposureMin === s.exposureMin
+        ? 'Shortest route (' + rts.shortest.distanceKm.toFixed(1) + ' km) ties on smoke (' + s.exposureMin.toFixed(1) + ' min)'
+        : 'Shortest route cleaner (' + rts.shortest.distanceKm.toFixed(1) + ' km, saves ' + shortSaved.toFixed(1) + ' min smoke)');
+    const href = PE.buildWhatsAppShareUrl({
+      cityLabel: formatClusterLabel(cl),
+      windSummary: state.windSpeedKmh.toFixed(1) + ' km/h from ' + Math.round(state.windFromDeg) + '° → ' + dir + ' (' + state.liveCone.lengthKm.toFixed(1) + ' km, 2h cone)',
+      topSites: state.affectedReceptors.slice(0, 4),
+      earliestEtaMin: first ? first.etaMin : null,
+      smokeSavedMin: detourBetter ? saved : 0,
+      routeSummary,
+      liveUrl: 'https://karthik4432n.github.io/SkySentra/',
+    });
+    const b1 = $('btn-share-whatsapp');
+    const b2 = $('btn-det-share-whatsapp');
+    if (b1) b1.href = href;
+    if (b2) b2.href = href;
+  }
+
+  function setCustomRouteUi(badgeText, badgeClass, statusText, isOk) {
+    const badge = $('custom-route-badge');
+    const st = $('custom-route-status');
+    if (badge) {
+      badge.hidden = !badgeText;
+      if (badgeText) {
+        badge.className = 'badge ' + (badgeClass || 'is-cached');
+        badge.textContent = badgeText;
+      }
+    }
+    if (st) {
+      st.hidden = !statusText;
+      if (statusText) {
+        st.textContent = statusText;
+        st.classList.toggle('is-ok', Boolean(isOk));
+      }
+    }
+  }
+
+  async function geocodePlaceIndia(query) {
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=' + encodeURIComponent(query);
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('Geocoder HTTP ' + r.status);
+    const j = await r.json();
+    if (!Array.isArray(j) || !j.length) return null;
+    const lat = Number(j[0].lat);
+    const lon = Number(j[0].lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    return { lat, lon, label: shortSiteName(String(j[0].display_name || query).split(',')[0], 26) };
+  }
+
+  async function fetchOsrmCoords(coordsLatLon) {
+    const s = coordsLatLon.map((c) => Number(c[1]).toFixed(5) + ',' + Number(c[0]).toFixed(5)).join(';');
+    const url = 'https://router.project-osrm.org/route/v1/driving/' + s + '?overview=full&geometries=geojson';
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('OSRM HTTP ' + r.status);
+    const j = await r.json();
+    if (!j.routes || !j.routes.length) throw new Error('No road route found');
+    const rt = j.routes[0];
+    return {
+      distanceKm: Number((rt.distance / 1000).toFixed(2)),
+      durationMin: Number((rt.duration / 60).toFixed(1)),
+      durationSec: Math.round(rt.duration),
+      coords: rt.geometry.coordinates.map((c) => [c[1], c[0]]),
+      waypoints: j.waypoints || [],
+    };
+  }
+
+  async function runCustomRoute(evt) {
+    if (evt) evt.preventDefault();
+    const startQ = ($('route-input-start').value || '').trim();
+    const endQ = ($('route-input-end').value || '').trim();
+    const submitBtn = $('btn-custom-route');
+    if (!startQ || !endQ) {
+      state.customRoute = null;
+      setCustomRouteUi('DEMO FALLBACK', 'is-cached', 'Enter both Start and End places — showing saved demo route.', false);
+      return;
+    }
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Routing…'; }
+    setCustomRouteUi('', 'is-cached', 'Geocoding places via Nominatim & checking OSRM detours…', false);
+
+    try {
+      const [gStart, gEnd] = await Promise.all([geocodePlaceIndia(startQ), geocodePlaceIndia(endQ)]);
+      if (!gStart || !gEnd) {
+        throw new Error('Could not find one or both places in India.');
+      }
+      const corridorKm = PE.haversineKm(gStart.lat, gStart.lon, gEnd.lat, gEnd.lon);
+      if (corridorKm > 180) {
+        throw new Error('Route distance (' + corridorKm.toFixed(0) + ' km) exceeds 180 km regional limit.');
+      }
+      if (corridorKm < 0.5) {
+        throw new Error('Start and End are too close (<0.5 km).');
+      }
+
+      const shortRt = await fetchOsrmCoords([[gStart.lat, gStart.lon], [gEnd.lat, gEnd.lon]]);
+      const shortScore = PE.scoreDetour(shortRt.coords, state.refCone, shortRt.durationSec, state.windSpeedKmh);
+      const candidates = PE.computePerpendicularDetourWaypoints([gStart.lat, gStart.lon], [gEnd.lat, gEnd.lon], state.refCone);
+
+      let bestDetour = shortRt;
+      let bestDetourScore = shortScore;
+      let bestWp = null;
+      for (const cand of candidates.slice(0, 4)) {
+        try {
+          const dt = await fetchOsrmCoords([[gStart.lat, gStart.lon], cand.coords, [gEnd.lat, gEnd.lon]]);
+          const sc = PE.scoreDetour(dt.coords, state.refCone, dt.durationSec, state.windSpeedKmh);
+          if (
+            sc.exposureMin < bestDetourScore.exposureMin ||
+            (sc.exposureMin === bestDetourScore.exposureMin && dt.durationSec < bestDetour.durationSec)
+          ) {
+            bestDetour = dt;
+            bestDetourScore = sc;
+            bestWp = cand.coords;
+          }
+        } catch (_) {
+          // skip unreachable candidate waypoint
+        }
+      }
+
+      const savedMin = Math.max(0, shortScore.exposureMin - bestDetourScore.exposureMin);
+      state.customRoute = {
+        routes: {
+          startLabel: gStart.label,
+          endLabel: gEnd.label,
+          start: [gStart.lat, gStart.lon],
+          end: [gEnd.lat, gEnd.lon],
+          detourWaypoint: bestWp,
+          shortest: {
+            distanceKm: shortRt.distanceKm,
+            durationMin: shortRt.durationMin,
+            durationSec: shortRt.durationSec,
+            coords: shortRt.coords,
+            baselineScore: shortScore,
+          },
+          detour: {
+            distanceKm: bestDetour.distanceKm,
+            durationMin: bestDetour.durationMin,
+            durationSec: bestDetour.durationSec,
+            coords: bestDetour.coords,
+            baselineScore: bestDetourScore,
+          },
+        },
+      };
+      recomputeGeometry();
+      renderDetourPanels();
+      renderBrief();
+      renderDetourMapLayers();
+      fitDetourBounds();
+      setCustomRouteUi(
+        'LIVE ROUTE',
+        'is-live',
+        gStart.label + ' → ' + gEnd.label + ' · ' + (savedMin > 0 ? 'saves ' + savedMin.toFixed(1) + ' min smoke.' : 'shortest route already cleanest/tied.'),
+        true
+      );
+    } catch (err) {
+      state.customRoute = null;
+      recomputeGeometry();
+      renderDetourPanels();
+      renderBrief();
+      renderDetourMapLayers();
+      fitDetourBounds();
+      setCustomRouteUi(
+        'DEMO FALLBACK',
+        'is-cached',
+        (err && err.message ? err.message : 'Live routing unavailable') + ' Showing saved ' + activeCity().shortName + ' demo route.',
+        false
+      );
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Find clean route'; }
+    }
   }
 
   function renderBacktest() {
@@ -1523,6 +1707,8 @@
     state.cpcbStatus = 'CACHED';
     state.cpcbClusterId = city.clusterId;
     state.liveSourcesCount = 0;
+    state.customRoute = null;
+    setCustomRouteUi('', 'is-cached', '', false);
     if ($('wind-dir-slider')) $('wind-dir-slider').value = String(Math.round(city.wind.fromDeg));
 
     recomputeGeometry();
@@ -1817,6 +2003,23 @@
 
   for (const btn of document.querySelectorAll('.city-btn')) {
     btn.addEventListener('click', () => switchCity(btn.dataset.city));
+  }
+
+  const crForm = $('custom-route-form');
+  if (crForm) crForm.addEventListener('submit', runCustomRoute);
+  const crReset = $('btn-reset-custom-route');
+  if (crReset) {
+    crReset.addEventListener('click', () => {
+      state.customRoute = null;
+      if ($('route-input-start')) $('route-input-start').value = '';
+      if ($('route-input-end')) $('route-input-end').value = '';
+      setCustomRouteUi('', 'is-cached', '', false);
+      recomputeGeometry();
+      renderDetourPanels();
+      renderBrief();
+      renderDetourMapLayers();
+      fitDetourBounds();
+    });
   }
 
   $('btn-india-view').addEventListener('click', () => {

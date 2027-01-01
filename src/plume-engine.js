@@ -679,6 +679,70 @@
     };
   }
 
+  /**
+   * Generate up to 4 perpendicular candidate detour waypoints around a start->end corridor,
+   * prioritizing points outside the active plume cone polygon.
+   */
+  function computePerpendicularDetourWaypoints(startLatLon, endLatLon, cone) {
+    if (!Array.isArray(startLatLon) || !Array.isArray(endLatLon)) return [];
+    const sLat = Number(startLatLon[0]);
+    const sLon = Number(startLatLon[1]);
+    const eLat = Number(endLatLon[0]);
+    const eLon = Number(endLatLon[1]);
+    if (![sLat, sLon, eLat, eLon].every(Number.isFinite)) return [];
+    const distKm = haversineKm(sLat, sLon, eLat, eLon);
+    if (distKm < 0.5) return [];
+    const midLat = (sLat + eLat) / 2;
+    const midLon = (sLon + eLon) / 2;
+    const corridorBr = bearingDeg(sLat, sLon, eLat, eLon);
+    const poly = cone && Array.isArray(cone.polygon) ? cone.polygon : [];
+    const offsets = [
+      { angle: (corridorBr + 90) % 360, mult: 0.45 },
+      { angle: (corridorBr + 270) % 360, mult: 0.45 },
+      { angle: (corridorBr + 90) % 360, mult: 0.85 },
+      { angle: (corridorBr + 270) % 360, mult: 0.85 },
+    ];
+    const candidates = offsets.map((o) => {
+      const offKm = clamp(distKm * o.mult, 4, 28);
+      const pt = destinationPoint(midLat, midLon, o.angle, offKm);
+      return {
+        coords: [pt.lat, pt.lon],
+        outsideCone: poly.length >= 3 ? !pointInPolygon(pt.lat, pt.lon, poly) : true,
+        offsetKm: Number(offKm.toFixed(1)),
+      };
+    });
+    candidates.sort((a, b) => Number(b.outsideCone) - Number(a.outsideCone) || a.offsetKm - b.offsetKm);
+    return candidates;
+  }
+
+  /**
+   * Build a wa.me draft share URL (user chooses recipient; zero auto-dispatch).
+   */
+  function buildWhatsAppShareUrl(info) {
+    const cityLabel = (info && info.cityLabel) || 'SkySentra alert';
+    const windSummary = (info && info.windSummary) || '';
+    const sites = Array.isArray(info && info.topSites) ? info.topSites.slice(0, 4) : [];
+    const earliestEta = info && info.earliestEtaMin !== null && info.earliestEtaMin !== undefined
+      ? '~' + Math.round(Number(info.earliestEtaMin)) + ' min'
+      : 'N/A';
+    const smokeSaved = info && Number.isFinite(Number(info.smokeSavedMin))
+      ? Number(info.smokeSavedMin).toFixed(1) + ' min'
+      : '0.0 min';
+    const routeSummary = (info && info.routeSummary) || ('Detour saves ' + smokeSaved + ' smoke');
+    const url = (info && info.liveUrl) || 'https://karthik4432n.github.io/SkySentra/';
+    const lines = [
+      'SkySentra Smoke Alert — ' + cityLabel,
+      windSummary ? 'Wind / cone: ' + windSummary : '',
+      sites.length
+        ? 'Top affected sites (' + sites.length + '): ' + sites.map((s) => s.name + (s.etaMin ? ' (' + s.etaMin + 'm)' : '')).join(', ')
+        : 'Top affected sites: None inside current cone',
+      'Earliest ETA: ' + earliestEta,
+      'Route: ' + routeSummary,
+      'Live view: ' + url,
+    ].filter(Boolean);
+    return 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+  }
+
   return {
     parseCsv,
     haversineKm,
@@ -702,5 +766,7 @@
     localizeEtaText,
     resolveCitySnapshot,
     resolveDisplayedWind,
+    computePerpendicularDetourWaypoints,
+    buildWhatsAppShareUrl,
   };
 });
