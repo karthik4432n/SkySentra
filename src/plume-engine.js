@@ -759,6 +759,247 @@
     return DHANBAD_VOICE_CLIPS[lang] || null;
   }
 
+  const NDMA_FIRE_RE = /fire|smoke|wildfire|forest fire|haze|air quality|stubble/i;
+  const NDMA_HAZARD_LABELS = [
+    [/very dense fog|dense fog|fog/i, 'Dense Fog'],
+    [/cold wave/i, 'Cold Wave'],
+    [/thunderstorm/i, 'Thunderstorm'],
+    [/heat wave/i, 'Heat Wave'],
+    [/heavy rain|rainfall/i, 'Heavy Rain'],
+    [/lightning/i, 'Lightning'],
+    [/dust storm/i, 'Dust Storm'],
+    [/squall/i, 'Squall'],
+    [/cyclone/i, 'Cyclone'],
+    [/flood/i, 'Flood'],
+  ];
+
+  /**
+   * Classify matched NDMA CAP advisories into fire/smoke alerts vs non-fire weather advisories.
+   * Non-fire matches MUST render as amber warning (never green "ok").
+   */
+  function classifyNdmaAlerts(ndma) {
+    const matches = (ndma && Array.isArray(ndma.matches)) ? ndma.matches : [];
+    const totalLinks = (ndma && Number.isFinite(Number(ndma.totalLinks))) ? Number(ndma.totalLinks) : 0;
+    const fireMatches = [];
+    const nonFireMatches = [];
+    const hazardSet = new Set();
+
+    for (const m of matches) {
+      const title = typeof m === 'string' ? m : String((m && m.title) || '');
+      if (NDMA_FIRE_RE.test(title)) {
+        fireMatches.push(m);
+      } else {
+        nonFireMatches.push(m);
+        let matched = false;
+        for (const [re, label] of NDMA_HAZARD_LABELS) {
+          if (re.test(title)) {
+            hazardSet.add(label);
+            matched = true;
+          }
+        }
+        if (!matched) hazardSet.add('Other weather');
+      }
+    }
+
+    const total = matches.length;
+    const fireCount = fireMatches.length;
+    const nonFireCount = nonFireMatches.length;
+    const hazardLabel = Array.from(hazardSet).slice(0, 3).join(' / ');
+
+    if (total === 0) {
+      return {
+        total: 0,
+        totalLinks,
+        fireCount: 0,
+        nonFireCount: 0,
+        tone: 'ok',
+        badgeClass: 'is-ok',
+        hazardLabel: '',
+        summary: 'No official alert for this area',
+        fireMatches,
+        nonFireMatches,
+      };
+    }
+
+    if (fireCount === 0) {
+      const advWord = total === 1 ? 'advisory' : 'advisories';
+      return {
+        total,
+        totalLinks,
+        fireCount: 0,
+        nonFireCount,
+        tone: 'warn',
+        badgeClass: 'is-smoke',
+        hazardLabel: hazardLabel || 'Weather',
+        summary: total + ' ' + advWord + ' matched (non-fire: ' + (hazardLabel || 'Weather') + ' — not fire alerts)',
+        fireMatches,
+        nonFireMatches,
+      };
+    }
+
+    const fireWord = fireCount === 1 ? 'alert' : 'alerts';
+    return {
+      total,
+      totalLinks,
+      fireCount,
+      nonFireCount,
+      tone: 'alert',
+      badgeClass: 'is-fire',
+      hazardLabel,
+      summary: fireCount + ' fire/smoke ' + fireWord + ' matched (' + total + ' total NDMA)',
+      fireMatches,
+      nonFireMatches,
+    };
+  }
+
+  function formatHotspotCount(count) {
+    const n = Number(count) || 0;
+    return n === 1 ? '1 pt' : n + ' pts';
+  }
+
+  function routesHaveSameGeometry(a, b) {
+    const ac = (a && Array.isArray(a.coords)) ? a.coords : [];
+    const bc = (b && Array.isArray(b.coords)) ? b.coords : [];
+    if (!ac.length || ac.length !== bc.length) return false;
+    const sampleIdx = [0, Math.floor(ac.length / 2), ac.length - 1];
+    return sampleIdx.every((i) => {
+      const pa = ac[i];
+      const pb = bc[i];
+      return Math.abs(pa[0] - pb[0]) < 1e-5 && Math.abs(pa[1] - pb[1]) < 1e-5;
+    });
+  }
+
+  /**
+   * Describe shortest vs detour route comparison honestly, handling identical/tied paths cleanly.
+   */
+  function describeRouteComparison(shortest, detour, shortScore, detourScore) {
+    const sDist = Number(shortest && shortest.distanceKm) || 0;
+    const dDist = Number(detour && detour.distanceKm) || 0;
+    const sDur = Number(shortest && shortest.durationMin) || 0;
+    const dDur = Number(detour && detour.durationMin) || 0;
+    const sExp = Number(shortScore && shortScore.exposureMin) || 0;
+    const dExp = Number(detourScore && detourScore.exposureMin) || 0;
+    const identical =
+      routesHaveSameGeometry(shortest, detour) ||
+      (Math.abs(sDist - dDist) < 0.02 && Math.abs(sDur - dDur) < 0.1 && Math.abs(sExp - dExp) < 0.05);
+
+    if (identical) {
+      return {
+        mode: 'identical',
+        identical: true,
+        detourBetter: false,
+        tieExposure: true,
+        savedMin: 0,
+        shortSavedMin: 0,
+        extraMin: 0,
+        bestBadge: 'Tie · identical path',
+        bestBadgeClass: 'is-smoke',
+        shortCardClass: 'is-tie',
+        detourCardClass: 'is-tie',
+        shortMapCardClass: 'is-tie',
+        detourMapCardClass: 'is-tie',
+        shortMapTitle: 'Tie · identical path',
+        shortMapNote: 'No cleaner road detour',
+        detourMapTitle: 'Tie · identical path',
+        detourMapNote: 'No cleaner road detour',
+        shortLeaderColor: 'rgba(245, 158, 11, 0.85)',
+        detourLeaderColor: 'rgba(245, 158, 11, 0.85)',
+        savedTag: 'Best route',
+        savedValue: 'Tie · identical path',
+        extraNote: 'No cleaner road detour',
+        briefLine: 'Tie · identical path (no cleaner road detour)',
+      };
+    }
+
+    const detourBetter = dExp < sExp;
+    const tieExposure = Math.abs(dExp - sExp) < 0.05;
+    const savedMin = Math.max(0, Number((sExp - dExp).toFixed(1)));
+    const shortSavedMin = Math.max(0, Number((dExp - sExp).toFixed(1)));
+    const extraMin = Number((dDur - sDur).toFixed(1));
+
+    if (detourBetter) {
+      return {
+        mode: 'detour',
+        identical: false,
+        detourBetter: true,
+        tieExposure: false,
+        savedMin,
+        shortSavedMin: 0,
+        extraMin,
+        bestBadge: 'Detour cleaner',
+        bestBadgeClass: 'is-ok',
+        shortCardClass: 'is-danger',
+        detourCardClass: 'is-ok',
+        shortMapCardClass: 'is-short',
+        detourMapCardClass: 'is-detour',
+        shortMapTitle: 'Shortest route',
+        shortMapNote: 'Through smoke',
+        detourMapTitle: 'Clean detour',
+        detourMapNote: 'Avoids cone',
+        shortLeaderColor: 'rgba(239, 68, 68, 0.85)',
+        detourLeaderColor: 'rgba(34, 197, 94, 0.85)',
+        savedTag: 'Smoke saved',
+        savedValue: savedMin.toFixed(1) + ' min',
+        extraNote: '+' + extraMin.toFixed(1) + ' min drive',
+        briefLine: 'Clean detour · saves ' + savedMin.toFixed(1) + ' min smoke',
+      };
+    }
+
+    if (tieExposure) {
+      return {
+        mode: 'tie-exposure',
+        identical: false,
+        detourBetter: false,
+        tieExposure: true,
+        savedMin: 0,
+        shortSavedMin: 0,
+        extraMin,
+        bestBadge: 'Shortest (tie)',
+        bestBadgeClass: 'is-ok',
+        shortCardClass: 'is-ok',
+        detourCardClass: 'is-tie',
+        shortMapCardClass: 'is-detour',
+        detourMapCardClass: 'is-tie',
+        shortMapTitle: 'Shortest (tie)',
+        shortMapNote: 'Faster, same smoke',
+        detourMapTitle: 'Detour (tie)',
+        detourMapNote: 'Same smoke, longer',
+        shortLeaderColor: 'rgba(34, 197, 94, 0.85)',
+        detourLeaderColor: 'rgba(245, 158, 11, 0.85)',
+        savedTag: 'Best route',
+        savedValue: 'Shortest (tie)',
+        extraNote: 'Saves ' + Math.abs(extraMin).toFixed(1) + ' min',
+        briefLine: 'Shortest route · tie (' + sExp.toFixed(1) + ' min smoke)',
+      };
+    }
+
+    return {
+      mode: 'shortest',
+      identical: false,
+      detourBetter: false,
+      tieExposure: false,
+      savedMin: 0,
+      shortSavedMin,
+      extraMin,
+      bestBadge: 'Shortest cleaner',
+      bestBadgeClass: 'is-ok',
+      shortCardClass: 'is-ok',
+      detourCardClass: 'is-danger',
+      shortMapCardClass: 'is-detour',
+      detourMapCardClass: 'is-short',
+      shortMapTitle: 'Shortest (cleaner)',
+      shortMapNote: 'Cleaner path',
+      detourMapTitle: 'Detour route',
+      detourMapNote: 'Enters cone',
+      shortLeaderColor: 'rgba(34, 197, 94, 0.85)',
+      detourLeaderColor: 'rgba(239, 68, 68, 0.85)',
+      savedTag: 'Best route',
+      savedValue: 'Shortest cleaner',
+      extraNote: 'Detour +' + shortSavedMin.toFixed(1) + ' min smoke',
+      briefLine: 'Shortest route cleaner · saves ' + shortSavedMin.toFixed(1) + ' min smoke',
+    };
+  }
+
   return {
     parseCsv,
     haversineKm,
@@ -774,6 +1015,9 @@
     findAffectedReceptors,
     scoreDetour,
     matchNdmaAlerts,
+    classifyNdmaAlerts,
+    formatHotspotCount,
+    describeRouteComparison,
     selectNearestCpcbStation,
     formatClusterLabel,
     isDefaultWindBaseline,

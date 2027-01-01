@@ -410,6 +410,78 @@ test('24. Voice clip path mapping returns local neural MP3 only for default Dhan
   }
 });
 
+test('25. classifyNdmaAlerts separates non-fire advisories (amber) from fire/smoke alerts and clear state', () => {
+  const clear = PE.classifyNdmaAlerts({ totalLinks: 100, matches: [] });
+  assert.equal(clear.tone, 'ok');
+  assert.equal(clear.badgeClass, 'is-ok');
+
+  const nonFire = PE.classifyNdmaAlerts({
+    totalLinks: 100,
+    matches: [
+      { title: 'Dense Fog is possible over Haryana and Punjab in next 3 hours.' },
+      { title: 'Cold Wave is possible over Amritsar, Bathinda.' },
+    ],
+  });
+  assert.equal(nonFire.tone, 'warn');
+  assert.equal(nonFire.badgeClass, 'is-smoke');
+  assert.equal(nonFire.fireCount, 0);
+  assert.equal(nonFire.nonFireCount, 2);
+  assert.ok(nonFire.summary.includes('non-fire'));
+  assert.ok(nonFire.summary.includes('Dense Fog'));
+  assert.ok(nonFire.summary.includes('Cold Wave'));
+
+  const fire = PE.classifyNdmaAlerts({
+    totalLinks: 100,
+    matches: [{ title: 'Forest fire smoke advisory near Nainital' }],
+  });
+  assert.equal(fire.tone, 'alert');
+  assert.equal(fire.badgeClass, 'is-fire');
+  assert.equal(fire.fireCount, 1);
+});
+
+test('26. formatHotspotCount uses singular 1 pt and plural N pts', () => {
+  assert.equal(PE.formatHotspotCount(1), '1 pt');
+  assert.equal(PE.formatHotspotCount(0), '0 pts');
+  assert.equal(PE.formatHotspotCount(56), '56 pts');
+});
+
+test('27. describeRouteComparison labels identical/tied paths symmetrically as Tie', () => {
+  const coords = [[23.71, 86.37], [23.72, 86.42], [23.73, 86.49]];
+  const rtA = { distanceKm: 12.4, durationMin: 18.2, coords };
+  const rtB = { distanceKm: 12.4, durationMin: 18.2, coords };
+  const sc = { exposureMin: 6.5 };
+  const tie = PE.describeRouteComparison(rtA, rtB, sc, sc);
+  assert.equal(tie.identical, true);
+  assert.equal(tie.bestBadge, 'Tie · identical path');
+  assert.equal(tie.shortMapTitle, 'Tie · identical path');
+  assert.equal(tie.detourMapTitle, 'Tie · identical path');
+  assert.equal(tie.shortMapNote, 'No cleaner road detour');
+  assert.equal(tie.detourMapNote, 'No cleaner road detour');
+
+  const diffB = { distanceKm: 18.0, durationMin: 27.0, coords: [[23.71, 86.37], [23.80, 86.42], [23.73, 86.49]] };
+  const better = PE.describeRouteComparison(rtA, diffB, { exposureMin: 10.0 }, { exposureMin: 0.0 });
+  assert.equal(better.identical, false);
+  assert.equal(better.detourBetter, true);
+  assert.equal(better.bestBadge, 'Detour cleaner');
+});
+
+test('28. Polish invariants: r.note in backtest, accept-language=en, voicePlaySeq guard, backtest UI renders r.note', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const bt = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'backtest_10d.json'), 'utf8'));
+  const sagaing = bt.rows.find((r) => r.date === '2026-12-28');
+  assert.ok(sagaing && sagaing.note && sagaing.note.includes('Sagaing'), 'Expected Sagaing note on 2026-12-28');
+  assert.ok(bt.rows.some((r) => r.date.startsWith('2024-') && r.note && r.note.includes('MAP_KEY')), 'Expected 2024 MAP_KEY note');
+
+  const appSrc = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.ok(appSrc.includes('accept-language=en'), 'Nominatim geocode must include accept-language=en');
+  assert.ok(appSrc.includes('voicePlaySeq'), 'app.js must guard async voice callbacks with voicePlaySeq');
+  assert.ok(appSrc.includes('r.note'), 'renderBacktest must display r.note');
+  assert.ok(appSrc.includes('PE.classifyNdmaAlerts'), 'app.js must classify NDMA alerts');
+  assert.ok(appSrc.includes('PE.formatHotspotCount'), 'app.js must format singular/plural hotspot count');
+  assert.ok(appSrc.includes('PE.describeRouteComparison'), 'app.js must use symmetric route tie label');
+});
+
 console.log('');
 console.log(`Summary: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

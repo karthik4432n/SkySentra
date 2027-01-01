@@ -51,6 +51,7 @@
     tilesFailedLive: false,
     tilesFailedDetour: false,
     cachedVoices: [],
+    voicePlaySeq: 0,
     customRoute: null,
     liveMap: null,
     liveLayers: {},
@@ -454,9 +455,41 @@
       '<li><div class="conf-row-left"><strong>MODIS C6.1</strong><small>' + escapeHtml(modisSub) + '</small></div><span class="conf-mark ' + (cl.dualConfirmed ? (cl.confidence === 'High' ? 'is-ok' : 'is-warn') : 'is-off') + '">' + (cl.dualConfirmed ? '✓' : '—') + '</span></li>';
     $('live-conf-reason').textContent = cl.confidenceReason || '';
 
-    // NDMA bottom chip
-    $('live-ndma-text').textContent = 'NDMA: ' + city.ndma.message.replace(/\.$/, '');
-    $('live-ndma-sub').textContent = city.ndma.totalLinks + ' CAP links checked · cached India feed';
+    // NDMA bottom chip (non-fire advisories render amber, never green)
+    const ndmaInfo = PE.classifyNdmaAlerts(city.ndma);
+    const ndmaBtn = $('btn-toggle-live-ndma');
+    const ndmaIcon = $('live-ndma-icon');
+    if (ndmaBtn) {
+      ndmaBtn.classList.remove('is-ok', 'is-warn', 'is-alert');
+      ndmaBtn.classList.add('is-' + ndmaInfo.tone);
+    }
+    if (ndmaIcon) {
+      ndmaIcon.innerHTML = ndmaInfo.tone === 'ok'
+        ? '<svg viewBox="0 0 16 16" width="13" height="13" fill="none"><path d="M8 1.8L13 4V7.8C13 10.9 10.8 13.4 8 14.3C5.2 13.4 3 10.9 3 7.8V4L8 1.8Z" stroke="currentColor" stroke-width="1.4"/><path d="M5.7 8.1L7.3 9.7L10.5 6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg viewBox="0 0 16 16" width="13" height="13" fill="none"><path d="M8 2.1L14 13H2L8 2.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.2V9.3M8 11.2V11.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    }
+    $('live-ndma-text').textContent = 'NDMA: ' + ndmaInfo.summary;
+    const ndmaMeta = $('live-ndma-meta');
+    if (ndmaMeta) {
+      ndmaMeta.textContent = ndmaInfo.totalLinks + ' CAP links checked · ' + (ndmaInfo.total ? 'click for advisory titles' : 'cached India feed');
+    }
+    const ndmaSub = $('live-ndma-sub');
+    if (ndmaSub) {
+      const head = '<div class="ndma-sub-meta">' + ndmaInfo.totalLinks + ' CAP links checked · cached India feed</div>';
+      if (ndmaInfo.total > 0) {
+        const itemsHtml = city.ndma.matches.map((m) => {
+          const title = typeof m === 'string' ? m : (m.title || '');
+          const isFire = ndmaInfo.fireMatches.includes(m);
+          return '<li class="' + (isFire ? 'is-fire' : 'is-nonfire') + '">' +
+            '<span class="ndma-alert-tag">' + (isFire ? 'Fire/smoke' : 'Non-fire') + '</span>' +
+            escapeHtml(title) +
+            '</li>';
+        }).join('');
+        ndmaSub.innerHTML = head + '<ul class="ndma-alert-list">' + itemsHtml + '</ul>';
+      } else {
+        ndmaSub.innerHTML = head;
+      }
+    }
 
     // Right panel — Selected fire
     $('live-active-badge').className = 'badge ' + (cl.dualConfirmed ? 'is-fire' : 'is-smoke');
@@ -469,7 +502,7 @@
     $('live-ref-banner').hidden = isTop;
 
     $('live-stat-frp').textContent = cl.maxFrp.toFixed(1) + ' MW';
-    $('live-stat-pts').textContent = cl.count + ' pts';
+    $('live-stat-pts').textContent = PE.formatHotspotCount(cl.count);
     $('live-stat-conf').textContent = cl.confidence;
     $('live-stat-conf-sub').textContent = cl.dualConfirmed ? cl.maxModisConfidence + '% MODIS' : 'VIIRS only';
 
@@ -494,45 +527,38 @@
     const cone = state.refCone;
     const s = state.shortScore;
     const d = state.detourScore;
-    const detourBetter = d.exposureMin < s.exposureMin;
-    const saved = Math.max(0, s.exposureMin - d.exposureMin);
-    const extra = rts.detour.durationMin - rts.shortest.durationMin;
+    const cmp = PE.describeRouteComparison(rts.shortest, rts.detour, s, d);
+    const detourBetter = cmp.detourBetter;
     const dir = compassDir(cone.downwindDeg);
 
     $('detour-ref-banner').hidden = isTop;
 
     const bestBadge = $('det-best-badge');
-    bestBadge.className = 'badge is-ok';
-    bestBadge.textContent = detourBetter ? 'Detour cleaner' : (d.exposureMin === s.exposureMin ? 'Shortest (tie)' : 'Shortest cleaner');
+    bestBadge.className = 'badge ' + cmp.bestBadgeClass;
+    bestBadge.textContent = cmp.bestBadge;
 
-    $('card-route-short').className = 'route-mini ' + (detourBetter ? 'is-danger' : 'is-ok');
-    $('card-route-detour').className = 'route-mini ' + (detourBetter ? 'is-ok' : 'is-danger');
+    $('card-route-short').className = 'route-mini ' + cmp.shortCardClass;
+    $('card-route-detour').className = 'route-mini ' + cmp.detourCardClass;
 
-    $('route-short-tag').textContent = isTop
-      ? (detourBetter ? 'Shortest route' : 'Shortest (Recommended)')
-      : 'Shortest (' + city.shortName + ' ref)';
-    $('route-detour-tag').textContent = isTop
-      ? (detourBetter ? 'Clean detour (Recommended)' : 'Northern detour')
-      : 'Detour (' + city.shortName + ' ref)';
+    $('route-short-tag').textContent = cmp.identical
+      ? cmp.shortMapTitle + ' ' + cmp.shortMapNote.toLowerCase()
+      : (isTop
+        ? (detourBetter ? 'Shortest route' : (cmp.tieExposure ? 'Shortest (tie)' : 'Shortest (Recommended)'))
+        : 'Shortest (' + city.shortName + ' ref)');
+    $('route-detour-tag').textContent = cmp.identical
+      ? cmp.detourMapTitle + ' ' + cmp.detourMapNote.toLowerCase()
+      : (isTop
+        ? (detourBetter ? 'Clean detour (Recommended)' : (cmp.tieExposure ? 'Detour (tie)' : 'Northern detour'))
+        : 'Detour (' + city.shortName + ' ref)');
 
     $('route-short-stats').textContent = rts.shortest.distanceKm.toFixed(2) + ' km · ' + rts.shortest.durationMin.toFixed(1) + ' min';
     $('route-short-exp').textContent = s.exposureMin.toFixed(1) + ' min smoke';
     $('route-detour-stats').textContent = rts.detour.distanceKm.toFixed(2) + ' km · ' + rts.detour.durationMin.toFixed(1) + ' min';
     $('route-detour-exp').textContent = d.exposureMin.toFixed(1) + ' min smoke';
 
-    if (detourBetter) {
-      $('route-saved-tag').textContent = 'Smoke saved';
-      $('route-saved-min').textContent = saved.toFixed(1) + ' min';
-      $('route-extra-min').textContent = '+' + extra.toFixed(1) + ' min drive';
-    } else if (d.exposureMin === s.exposureMin) {
-      $('route-saved-tag').textContent = 'Best route';
-      $('route-saved-min').textContent = 'Shortest (tie)';
-      $('route-extra-min').textContent = 'Saves ' + Math.abs(extra).toFixed(1) + ' min';
-    } else {
-      $('route-saved-tag').textContent = 'Best route';
-      $('route-saved-min').textContent = 'Shortest cleaner';
-      $('route-extra-min').textContent = 'Detour +' + (d.exposureMin - s.exposureMin).toFixed(1) + ' min smoke';
-    }
+    $('route-saved-tag').textContent = cmp.savedTag;
+    $('route-saved-min').textContent = cmp.savedValue;
+    $('route-extra-min').textContent = cmp.extraNote;
 
     $('wind-slider-readout').textContent = 'From ' + Math.round(state.windFromDeg) + '° → ' + dir + ' (' + Math.round(cone.downwindDeg) + '°)';
     const isLiveAngle = PE.isDefaultWindBaseline(isTop, state.windFromDeg, state.windSpeedKmh, city.wind.fromDeg, city.wind.speedKmh);
@@ -648,7 +674,10 @@
       ' · Wind ' + state.windSpeedKmh.toFixed(1) + ' km/h ' + dir + ' · ' + cone.lengthKm.toFixed(1) + ' km cone';
     $('brief-testbed-note').textContent = city.testbedNote || '';
     $('brief-testbed-note').hidden = !isTop || !city.testbedNote;
-    $('brief-ndma-chip').textContent = 'NDMA: ' + city.ndma.message.replace(/\.$/, '');
+    const ndmaBriefInfo = PE.classifyNdmaAlerts(city.ndma);
+    const briefNdmaChip = $('brief-ndma-chip');
+    briefNdmaChip.className = 'badge ' + ndmaBriefInfo.badgeClass;
+    briefNdmaChip.textContent = 'NDMA: ' + ndmaBriefInfo.summary;
 
     // 3 Big KPI numbers ONLY
     $('brief-kpi-sites').textContent = String(state.affectedReceptors.length);
@@ -720,17 +749,22 @@
       '<li><span class="chk-box">☐</span><span><strong>N95 / mask advisory</strong> for vulnerable residents outdoors.</span></li>';
 
     // Recommended route card (1-line by default, expands full numbers on click)
+    const briefCmp = PE.describeRouteComparison(rts.shortest, rts.detour, s, d);
     const routePrefix = isTop ? '' : '[' + city.shortName + ' ref] ';
-    if (detourBetter) {
-      $('brief-route-shortline').textContent = 'Clean detour · saves ' + saved.toFixed(1) + ' min smoke';
+    if (briefCmp.identical) {
+      $('brief-route-shortline').textContent = briefCmp.briefLine;
+      $('brief-detour-summary').textContent =
+        routePrefix + 'Shortest and detour returned identical paths at ' + Math.round(state.windFromDeg) + '° (' + s.exposureMin.toFixed(1) + ' min smoke; no cleaner road detour found).';
+    } else if (detourBetter) {
+      $('brief-route-shortline').textContent = briefCmp.briefLine;
       $('brief-detour-summary').textContent =
         routePrefix + 'Clean detour cuts smoke exposure by ' + saved.toFixed(1) + ' min for +' + extra.toFixed(1) + ' min drive at ' + Math.round(state.windFromDeg) + '° wind.';
-    } else if (d.exposureMin === s.exposureMin) {
-      $('brief-route-shortline').textContent = 'Shortest route · tie (' + s.exposureMin.toFixed(1) + ' min smoke)';
+    } else if (briefCmp.tieExposure) {
+      $('brief-route-shortline').textContent = briefCmp.briefLine;
       $('brief-detour-summary').textContent =
         routePrefix + 'Both routes have equal smoke exposure at ' + Math.round(state.windFromDeg) + '°. Shortest saves ' + Math.abs(extra).toFixed(1) + ' min drive.';
     } else {
-      $('brief-route-shortline').textContent = 'Shortest route cleaner · saves ' + shortSaved.toFixed(1) + ' min smoke';
+      $('brief-route-shortline').textContent = briefCmp.briefLine;
       $('brief-detour-summary').textContent =
         routePrefix + 'Shortest route is cleaner at ' + Math.round(state.windFromDeg) + '° wind, saving ' + shortSaved.toFixed(1) + ' min smoke and ' + Math.abs(extra).toFixed(1) + ' min drive.';
     }
@@ -881,7 +915,7 @@
   }
 
   async function geocodePlaceIndia(query) {
-    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=' + encodeURIComponent(query);
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&accept-language=en&q=' + encodeURIComponent(query);
     const r = await fetch(url);
     if (!r.ok) throw new Error('Geocoder HTTP ' + r.status);
     const j = await r.json();
@@ -1051,7 +1085,7 @@
         '<td class="is-nowrap">' + r.etaMin + ' min</td>' +
         '<td class="is-nowrap">' + escapeHtml(deltaTxt) + '</td>' +
         '<td class="is-nowrap"><span class="badge ' + vCls + '">' + escapeHtml(r.verdict) + '</span></td>' +
-        '<td>' + escapeHtml(r.reason) + '</td>' +
+        '<td>' + escapeHtml(r.reason) + (r.note ? '<div class="bt-note">Note: ' + escapeHtml(r.note) + '</div>' : '') + '</td>' +
       '</tr>';
     }).join('');
   }
@@ -1410,7 +1444,7 @@
 
     const rts = activeRoutes();
     const city = activeCity();
-    const detourBetter = state.detourScore.exposureMin < state.shortScore.exposureMin;
+    const cmp = PE.describeRouteComparison(rts.shortest, rts.detour, state.shortScore, state.detourScore);
     const detCoords = rts.detour.coords;
     const shoCoords = rts.shortest.coords;
     const detAnchorLL = detCoords[Math.floor(detCoords.length * 0.58)] || routeMidpoint(detCoords);
@@ -1424,12 +1458,12 @@
         preferDy: -1,
         estW: isMobile ? 116 : 154,
         estH: isMobile ? 40 : 52,
-        leaderColor: detourBetter ? 'rgba(34, 197, 94, 0.85)' : 'rgba(239, 68, 68, 0.85)',
+        leaderColor: cmp.detourLeaderColor,
         html:
-          '<div class="map-route-card ' + (detourBetter ? 'is-detour' : 'is-short') + '">' +
-            '<strong>' + (detourBetter ? 'Clean detour' : 'Detour route') + '</strong>' +
+          '<div class="map-route-card ' + cmp.detourMapCardClass + '">' +
+            '<strong>' + cmp.detourMapTitle + '</strong>' +
             '<span>' + rts.detour.distanceKm.toFixed(2) + ' km · ' + rts.detour.durationMin.toFixed(1) + ' min</span>' +
-            '<small>' + state.detourScore.exposureMin.toFixed(1) + ' min smoke · ' + (detourBetter ? 'Avoids cone' : 'Enters cone') + '</small>' +
+            '<small>' + state.detourScore.exposureMin.toFixed(1) + ' min smoke · ' + cmp.detourMapNote + '</small>' +
           '</div>',
       },
       {
@@ -1439,12 +1473,12 @@
         preferDy: 1,
         estW: isMobile ? 116 : 154,
         estH: isMobile ? 40 : 52,
-        leaderColor: detourBetter ? 'rgba(239, 68, 68, 0.85)' : 'rgba(34, 197, 94, 0.85)',
+        leaderColor: cmp.shortLeaderColor,
         html:
-          '<div class="map-route-card ' + (detourBetter ? 'is-short' : 'is-detour') + '">' +
-            '<strong>' + (detourBetter ? 'Shortest route' : 'Shortest (cleaner)') + '</strong>' +
+          '<div class="map-route-card ' + cmp.shortMapCardClass + '">' +
+            '<strong>' + cmp.shortMapTitle + '</strong>' +
             '<span>' + rts.shortest.distanceKm.toFixed(2) + ' km · ' + rts.shortest.durationMin.toFixed(1) + ' min</span>' +
-            '<small>' + state.shortScore.exposureMin.toFixed(1) + ' min smoke · ' + (detourBetter ? 'Through smoke' : 'Cleaner path') + '</small>' +
+            '<small>' + state.shortScore.exposureMin.toFixed(1) + ' min smoke · ' + cmp.shortMapNote + '</small>' +
           '</div>',
       },
     ];
@@ -1722,7 +1756,11 @@
     if (state.screen === 'live' && state.liveMap) {
       state.zoomedCluster = true;
       $('btn-india-view').hidden = false;
-      state.liveMap.flyTo([city.cluster.centroidLat - 0.035, city.cluster.centroidLon + 0.025], city.mapZoom || 11, { duration: 0.75 });
+      state.liveMap.invalidateSize({ animate: false });
+      const sz = state.liveMap.getSize();
+      if (sz.x > 0 && sz.y > 0) {
+        state.liveMap.flyTo([city.cluster.centroidLat - 0.035, city.cluster.centroidLon + 0.025], city.mapZoom || 11, { duration: 0.75 });
+      }
     } else if (state.screen === 'detour' && state.detourMap) {
       setTimeout(() => { state.detourMap.invalidateSize(); fitDetourBounds(); }, 60);
     }
@@ -2118,15 +2156,19 @@
   }
 
   function stopAllVoicePlayback() {
+    state.voicePlaySeq++;
     const audioEl = $('voice-audio');
     if (audioEl) {
+      audioEl.onended = null;
+      audioEl.onerror = null;
       audioEl.pause();
       try { audioEl.currentTime = 0; } catch (_) {}
     }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 
-  function playBrowserSpeechFallback(lang, text, statusEl, reasonPrefix) {
+  function playBrowserSpeechFallback(lang, text, statusEl, reasonPrefix, seq) {
+    if (seq !== state.voicePlaySeq) return;
     if (!('speechSynthesis' in window)) {
       statusEl.classList.add('is-warn');
       statusEl.textContent = (reasonPrefix ? reasonPrefix + ' ' : '') + 'Browser speechSynthesis unavailable — transcript shown above.';
@@ -2148,6 +2190,7 @@
       statusEl.classList.remove('is-warn');
       statusEl.textContent = (reasonPrefix ? reasonPrefix + ' ' : '') + 'Browser fallback speaking with ' + match.name + ' (' + match.lang + ').';
       u.onend = () => {
+        if (seq !== state.voicePlaySeq) return;
         statusEl.classList.remove('is-warn');
         statusEl.textContent = 'Finished browser fallback playback (' + match.lang + ').';
       };
@@ -2156,11 +2199,13 @@
       statusEl.classList.add('is-warn');
       statusEl.textContent = (reasonPrefix ? reasonPrefix + ' ' : '') + 'No ' + lang + ' voice installed — using fallback ' + fbLabel + '. Read transcript above.';
       u.onend = () => {
+        if (seq !== state.voicePlaySeq) return;
         statusEl.classList.add('is-warn');
         statusEl.textContent = 'Fallback playback ended (' + (fallbackVoice ? fallbackVoice.lang : 'default') + ') — no ' + lang + ' voice installed on this device.';
       };
     }
     u.onerror = () => {
+      if (seq !== state.voicePlaySeq) return;
       statusEl.classList.add('is-warn');
       statusEl.textContent = 'Voice unavailable on this OS for ' + lang + ' — transcript shown above.';
     };
@@ -2174,6 +2219,7 @@
     const audioEl = $('voice-audio');
     $('voice-transcript').textContent = text;
     stopAllVoicePlayback();
+    const seq = state.voicePlaySeq;
 
     const city = activeCity();
     const isTop = isTopClusterSelected();
@@ -2185,16 +2231,19 @@
       statusEl.textContent = 'Playing pre-recorded neural clip (' + lang + ' · Edge Neural TTS — Dhanbad default cone).';
       audioEl.src = clipPath;
       audioEl.onended = () => {
+        if (seq !== state.voicePlaySeq) return;
         statusEl.classList.remove('is-warn');
         statusEl.textContent = 'Finished neural clip (' + lang + ' · Dhanbad default cone).';
       };
       audioEl.onerror = () => {
-        playBrowserSpeechFallback(lang, text, statusEl, 'Neural clip unavailable;');
+        if (seq !== state.voicePlaySeq) return;
+        playBrowserSpeechFallback(lang, text, statusEl, 'Neural clip unavailable;', seq);
       };
       const playPromise = audioEl.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          playBrowserSpeechFallback(lang, text, statusEl, 'Audio playback blocked;');
+          if (seq !== state.voicePlaySeq) return;
+          playBrowserSpeechFallback(lang, text, statusEl, 'Audio playback blocked;', seq);
         });
       }
       return;
@@ -2203,7 +2252,7 @@
     const customNote = state.cityKey !== 'dhanbad'
       ? 'Custom city (' + city.shortName + '):'
       : 'Custom wind/cluster:';
-    playBrowserSpeechFallback(lang, text, statusEl, customNote);
+    playBrowserSpeechFallback(lang, text, statusEl, customNote, seq);
   });
 
   $('btn-voice-stop').addEventListener('click', () => {

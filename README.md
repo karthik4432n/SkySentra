@@ -97,12 +97,18 @@ No install or build step is required.
 
 ## Honest Limits
 
-- **India boundary polygon:** Uses a simplified 136-vertex national outline that drops neighboring border clusters (Pakistan, Myanmar, Bhutan) and may omit tiny coastal edges.
+- **India boundary polygon:** Uses a simplified 136-vertex national outline that drops neighboring border clusters (Pakistan, Myanmar, Bhutan) and may omit tiny coastal edges or include tiny border slivers (such as the `2026-12-28` Sagaing, Myanmar point in the backtest).
+- **Diurnal satellite blind spot (iFOREST 2025):** According to iFOREST's 2025 stubble-burning report ([iforest.global/event/stubble-burning-status-report/](https://iforest.global/event/stubble-burning-status-report/)), `>90%` of large Punjab fires shifted past 3 PM, outside MODIS/VIIRS `10:30–13:30` overpass windows — afternoon/evening agricultural burns can be missed by morning-only satellite passes.
+- **Sadhanwas village context (`cluster-166`):** `cluster-166` (`29.78667, 75.80505`) lies near Sadhanwas, Jakhal tehsil, Fatehabad, Haryana (`13.26 km` NW of Tohana); treated honestly as an unconfirmed transient burn (`0` hits Dec 25–30) with 3-satellite detection across NOAA-21, NOAA-20, and MODIS Aqua.
+- **OSM data quirks (inherited verbatim):**
+  - `Civil Hospital, Barwala` (`node/6997700254` in `data/overpass_jakhal.json`) is mislabeled at Tohana/Kamalwala coordinates (`29.7053641, 75.9074512`, `addr:subdistrict: Tohana`, `addr:full: "New Sabji Mandi Barwala, Opp, Hisar - Tohana Road, Tohana"`) in upstream OpenStreetMap.
+  - Rural school under-mapping near Jakhal/Sadhanwas: only `2` unnamed `amenity=school` ways appear within `15 km` of `cluster-166` (at `12.61 km` and `14.28 km`).
+  - `Kids Graden Secondary School` spelling in Dhanbad comes verbatim from upstream OpenStreetMap (`data/overpass_dhanbad.json`).
 - **Jharia validation testbed:** Dhanbad / Jharia is a chronic underground coal-fire seam used to validate cone, exposure, and detour logic for sudden fires, not a sudden wildfire alert.
 - **2D smoke cone:** Flat sector approximation based on surface wind speed and direction; does not model terrain, plume rise, or 3D atmospheric dispersion.
 - **CPCB proxy:** Uses a community-hosted API (`0-500` NAQI sub-indices, where the PM2.5 sub-index contributes to overall NAQI), not an official Government of India host; distant stations (`> 25 km`) and truncated responses trigger an explicit warning.
 - **Model air quality:** Open-Meteo AQI values are gridded model outputs, shown separately from ground proxy readings.
-- **WorldPop 2025 estimate:** Cached for the default `330°` wind at `6.5 km/h` (`43.09 km²` SSE polygon) and not dynamically re-queried when direction or wind speed changes.
-- **Non-Dhanbad clusters:** Refresh fetches live wind, model AQI, and nearest CPCB station for the selected cluster's coordinates; OSM facilities, OSRM routes, and WorldPop stay labeled as Dhanbad C-1 reference snapshots.
+- **WorldPop 2025 estimate:** Cached for the default `330°` wind at `6.5 km/h` (`43.09 km²` SSE polygon) and not dynamically re-queried when direction or wind speed changes. Unavailable (HTTP 404) for Jakhal — zero fake population numbers fabricated.
+- **Non-Dhanbad clusters:** Refresh fetches live wind, model AQI, and nearest CPCB station for the selected cluster's coordinates; OSM facilities, OSRM routes, and WorldPop stay labeled as active city reference snapshots.
 - **No invented headcounts:** Only real OSM facility names, types, distances, and ETAs are shown; zero estimated student or patient counts are fabricated.
 - **Blocked feed:** ISRO MOSDAC INSAT Fire/MIR timed out during capture and is marked `BLOCKED` with no placeholder detections.

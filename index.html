@@ -205,17 +205,22 @@
             </div>
           </div>
 
-          <button type="button" class="fp-ndma-chip fp-ndma-btn" id="btn-toggle-live-ndma" aria-expanded="false" aria-controls="live-ndma-sub">
-            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
-              <path d="M8 1.8L13 4V7.8C13 10.9 10.8 13.4 8 14.3C5.2 13.4 3 10.9 3 7.8V4L8 1.8Z" stroke="#22c55e" stroke-width="1.4"/>
-              <path d="M5.7 8.1L7.3 9.7L10.5 6.4" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="ndma-chip-text">
-              <strong id="live-ndma-text">NDMA: No official alert</strong>
-              <small id="live-ndma-sub" hidden>100 CAP links checked · cached India feed</small>
-            </div>
-            <i class="chev ndma-chev" aria-hidden="true">▸</i>
-          </button>
+          <div class="fp-ndma-wrap" id="live-ndma-wrap">
+            <button type="button" class="fp-ndma-chip fp-ndma-btn is-ok" id="btn-toggle-live-ndma" aria-expanded="false" aria-controls="live-ndma-sub">
+              <span class="ndma-icon" id="live-ndma-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
+                  <path d="M8 1.8L13 4V7.8C13 10.9 10.8 13.4 8 14.3C5.2 13.4 3 10.9 3 7.8V4L8 1.8Z" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M5.7 8.1L7.3 9.7L10.5 6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div class="ndma-chip-text">
+                <strong id="live-ndma-text">NDMA: No official alert</strong>
+                <span class="ndma-chip-meta" id="live-ndma-meta">100 CAP links checked · click for details</span>
+              </div>
+              <i class="chev ndma-chev" aria-hidden="true">▸</i>
+            </button>
+            <div class="ndma-sub-panel" id="live-ndma-sub" hidden></div>
+          </div>
         </aside>
 
         <!-- RIGHT FLOATING PANEL -->
@@ -338,8 +343,8 @@
                 <span class="badge is-cached" id="custom-route-badge" hidden>DEMO FALLBACK</span>
               </div>
               <div class="cr-inputs">
-                <input type="text" id="route-input-start" class="cr-input" placeholder="Start place (e.g. Jharia)" aria-label="Start location" />
-                <input type="text" id="route-input-end" class="cr-input" placeholder="End place (e.g. Sindri)" aria-label="Destination location" />
+                <input type="text" id="route-input-start" class="cr-input" placeholder="Start (e.g. Jharia)" aria-label="Start location" />
+                <input type="text" id="route-input-end" class="cr-input" placeholder="End (e.g. Sindri)" aria-label="Destination location" />
               </div>
               <div class="cr-actions">
                 <button type="submit" class="btn-ok btn-xs" id="btn-custom-route">Find clean route</button>
@@ -606,7 +611,7 @@
             <span class="wa-helper-note">Share on WhatsApp (opens draft; you choose recipient — no auto-dispatch).</span>
           </footer>
           <div class="brief-limits-panel print-expand" id="brief-limits-body" hidden>
-            <strong>Honest limits:</strong> India Overview · Deep Pilot: Dhanbad. Jharia is a chronic underground coal-fire validation testbed (not a surprise wildfire) built for school/hospital safety officers + parents. Simplified 136-vertex India border polygon (drops PK/MM/BT border points and may omit tiny coastal edges); flat 2D sector cone (no terrain, plume-rise, or 3D dispersion); community CPCB proxy (not official GoI host, 0–500 PM2.5 sub-index contributing to NAQI); Open-Meteo AQI is grid model output (not a ground sensor); WorldPop v3 (2025) is a saved gridded estimate for the default 330° / 6.5 km/h (43.09 km²) SSE polygon; voice alert uses browser Web Speech fallback (no ElevenLabs key today) and warns when a regional voice is missing; zero invented student or patient counts.
+            <strong>Honest limits:</strong> India Overview · Deep Pilot: Dhanbad (secondary pilot: Jakhal / Sadhanwas, Fatehabad, Haryana). Jharia is a chronic underground coal-fire validation testbed (not a surprise wildfire) built for school/hospital safety officers + parents. Simplified 136-vertex India border polygon (drops PK/MM/BT border points and may include tiny border slivers like 2026-12-28 Sagaing, Myanmar); flat 2D sector cone (no terrain, plume-rise, or 3D dispersion); satellite blind spot per iFOREST 2025 (&gt;90% of large Punjab fires shifted past 3 PM, outside MODIS/VIIRS 10:30–13:30 overpass windows); community CPCB proxy (not official GoI host, 0–500 PM2.5 sub-index contributing to NAQI); Open-Meteo AQI is grid model output (not a ground sensor); WorldPop v3 (2025) is a saved gridded estimate for the Dhanbad default 330° / 6.5 km/h (43.09 km²) SSE polygon (unavailable for Jakhal); OSM quirks inherited verbatim (upstream <em>Civil Hospital, Barwala</em> sits at Tohana coords, rural schools under-mapped near Jakhal/Sadhanwas, <em>Kids Graden Secondary School</em> spelled as in OSM); voice alerts use pre-recorded Microsoft Edge Neural TTS clips for the default Dhanbad cone (<code>en/hi/ta/te</code>, free, zero key) with browser Web Speech fallback for custom wind/cities (ElevenLabs planned for Phase 2); zero invented student or patient counts.
           </div>
         </article>
       </div>
