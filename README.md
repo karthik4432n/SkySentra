@@ -127,4 +127,4 @@ No install or build step is required.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Copyright (c) 2027 Team You No Nothing. All rights reserved. Copying, modification, redistribution, or reuse is restricted without prior permission, except by members of Team You No Nothing.
