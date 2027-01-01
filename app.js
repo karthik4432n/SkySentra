@@ -1087,7 +1087,7 @@
     const isNarrowDesktop = !isMobile && window.innerWidth < 1380;
     const safe = isMobile
       ? { minX: 6, maxX: size.x - 6, minY: 6, maxY: size.y - 6 }
-      : { minX: 300, maxX: size.x - 314, minY: 14, maxY: size.y - 148 };
+      : { minX: 300, maxX: size.x - 314, minY: 14, maxY: size.y - 158 };
 
     const detourBetter = state.detourScore.exposureMin < state.shortScore.exposureMin;
     const detCoords = SNAP.routes.detour.coords;
@@ -1356,7 +1356,7 @@
     const bounds = L.latLngBounds(pts);
     const isDesktop = window.innerWidth > 980;
     state.detourMap.fitBounds(bounds, isDesktop
-      ? { paddingTopLeft: [325, 48], paddingBottomRight: [325, 145] }
+      ? { paddingTopLeft: [325, 48], paddingBottomRight: [325, 160] }
       : { paddingTopLeft: [20, 86], paddingBottomRight: [20, 34] });
   }
 
@@ -1414,6 +1414,8 @@
   // ============================================================
   function switchScreen(name, focusVoiceAlert) {
     state.screen = name;
+    const shell = document.querySelector('.app-shell');
+    if (shell) shell.dataset.screen = name;
     for (const el of document.querySelectorAll('.screen')) {
       const active = el.id === 'screen-' + name;
       el.hidden = !active;
@@ -1765,6 +1767,8 @@
   $('btn-print-brief').addEventListener('click', () => window.print());
 
   // Boot
+  const bootShell = document.querySelector('.app-shell');
+  if (bootShell) bootShell.dataset.screen = state.screen;
   recomputeGeometry();
   initLeafletMaps();
   renderTopBar();
