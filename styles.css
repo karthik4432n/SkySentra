@@ -245,7 +245,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .time-popover {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 20px);
   right: 0;
   z-index: 85;
   display: inline-flex;
@@ -457,6 +457,10 @@ button, input, select { font: inherit; color: inherit; }
   align-items: center;
   gap: 8px;
   pointer-events: none;
+  transition: top var(--t-fast) var(--ease-out);
+}
+.app-shell:has(#btn-time-toggle[aria-expanded="true"]) .map-center-actions {
+  top: 56px;
 }
 .btn-map-pill {
   pointer-events: auto;
@@ -476,6 +480,7 @@ button, input, select { font: inherit; color: inherit; }
   white-space: nowrap;
   transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
 }
+.btn-map-pill[hidden] { display: none !important; }
 .btn-map-pill.is-inspect {
   border-color: rgba(255, 255, 255, 0.42);
   color: #f3f4f6;
@@ -1840,6 +1845,7 @@ button, input, select { font: inherit; color: inherit; }
     top: 94px;
     left: 10px;
     right: 10px;
+    margin-top: 6px;
     justify-content: space-between;
     flex-wrap: wrap;
     white-space: normal;
@@ -1865,6 +1871,7 @@ button, input, select { font: inherit; color: inherit; }
   .leaflet-bottom.leaflet-right { left: auto !important; right: 6px !important; transform: none; bottom: 4px !important; }
 
   .map-center-actions { top: 10px; }
+  .app-shell:has(#btn-time-toggle[aria-expanded="true"]) .map-center-actions { top: 56px; }
   .btn-map-pill { padding: 5px 11px; font-size: 10.5px; }
 
   .map-route-card { padding: 4px 7px; border-radius: 8px; }
