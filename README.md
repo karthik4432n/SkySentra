@@ -16,20 +16,18 @@ SkySentra is a static web prototype (**India Overview · Deep Pilot: Dhanbad**) 
 - **Validation testbed:** **Dhanbad / Jharia Coalfield, Jharkhand** is an underground chronic coal-fire seam used as a **validation testbed** to test smoke-cone, facility exposure, and detour logic for sudden fires (it is not presented as a surprise wildfire).
 - **Live demo:** [https://karthik4432n.github.io/SkySentra/](https://karthik4432n.github.io/SkySentra/)
 - **Repository:** [https://github.com/karthik4432n/SkySentra](https://github.com/karthik4432n/SkySentra)
+- **Pitch deck:** [SkySentra-KAIROS.pptx](SkySentra-KAIROS.pptx) · [SkySentra-KAIROS.pdf](SkySentra-KAIROS.pdf)
 
 ## Screenshots
 
 ### Live Map
-![SkySentra Live Map](screenshots/v3_desktop_live_default.png)
+![SkySentra Live Map — Dhanbad India Overview](screenshots/live_map_dhanbad.png)
 
-### Exposure + Detour
-![SkySentra Exposure and Detour](screenshots/v3_desktop_detour_default.png)
+### Exposure + Detour — Jakhal (NCR-NW)
+![SkySentra Exposure and Detour — Jakhal](screenshots/detour_jakhal.png)
 
-### Action Brief (default short view)
-![SkySentra Action Brief default](screenshots/v3_desktop_brief_default.png)
-
-### Action Brief (click-to-expand view)
-![SkySentra Action Brief expanded](screenshots/v3_desktop_brief_expanded.png)
+### Action Brief
+![SkySentra Action Brief — Dhanbad](screenshots/action_brief_dhanbad.png)
 
 ## Snapshot Highlights
 
@@ -97,7 +95,7 @@ No install or build step is required.
 
 - **Pre-recorded neural clips (default Dhanbad cone, zero key):** Four natural regional-language MP3 clips generated with free **Edge Neural TTS** (`en-IN-NeerjaNeural`, `hi-IN-SwaraNeural`, `ta-IN-PallaviNeural`, `te-IN-ShrutiNeural`) saved locally under `assets/voice/`.
 - **Browser fallback (custom wind/cities):** Falls back to the browser's built-in **Web Speech API** (`speechSynthesis`) when viewing another city, a non-default cluster, or an adjusted wind angle/speed. If a device lacks a voice for the chosen regional language, the UI warns honestly and shows the localized transcript.
-- **Phase 2 / production plan:** Server-side **ElevenLabs TTS** integration for dynamic real-time regional-language alerts — no live ElevenLabs calls or API keys are included in this static prototype.
+- **Finale Plan / production roadmap:** Server-side **ElevenLabs TTS** integration for dynamic real-time regional-language alerts — no live ElevenLabs calls or API keys are included in this static prototype.
 
 ## Honest Limits
 
@@ -116,3 +114,17 @@ No install or build step is required.
 - **Non-Dhanbad clusters:** Refresh fetches live wind, model AQI, and nearest CPCB station for the selected cluster's coordinates; OSM facilities, OSRM routes, and WorldPop stay labeled as active city reference snapshots.
 - **No invented headcounts:** Only real OSM facility names, types, distances, and ETAs are shown; zero estimated student or patient counts are fabricated.
 - **Blocked feed:** ISRO MOSDAC INSAT Fire/MIR timed out during capture and is marked `BLOCKED` with no placeholder detections.
+
+## Team
+
+**Team You No Nothing**
+
+- Nallakula Teja Sri Karthik
+- Patnala Asritha Satya
+- Kondepudi Jyotshna
+- Vadagana Sai Sushanth
+- Yelisetti Pragnya
+
+## License
+
+Released under the [MIT License](LICENSE).
