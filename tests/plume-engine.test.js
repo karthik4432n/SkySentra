@@ -310,6 +310,106 @@ test('19. refreshLive uses selected cluster coordinates and propagates !pick.sta
   assert.ok(!appSrc.includes("'Cluster ' + cl.id"));
 });
 
+test('20. City 2 (Jakhal) snapshot integrity and resolveCitySnapshot switcher helper', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const snapTxt = fs.readFileSync(path.join(__dirname, '..', 'data', 'snapshot.js'), 'utf8');
+  const snap = JSON.parse(snapTxt.replace(/^[\s\S]*?window\.SKYSENTRA_SNAPSHOT = /, '').replace(/;\s*$/, ''));
+  assert.ok(snap.cities && snap.cities.dhanbad && snap.cities.jakhal, 'Both dhanbad and jakhal cities must exist');
+  const dh = PE.resolveCitySnapshot(snap, 'dhanbad');
+  const jk = PE.resolveCitySnapshot(snap, 'jakhal');
+  assert.equal(dh.key, 'dhanbad');
+  assert.equal(jk.key, 'jakhal');
+  assert.equal(jk.cluster.id, 'cluster-166');
+  assert.equal(jk.cluster.dualConfirmed, true);
+  assert.ok(jk.places.length >= 10, 'Expected real OSM places for Jakhal');
+  assert.ok(jk.affectedReceptors.length >= 1, 'Expected real affected receptors inside Jakhal cone');
+  assert.ok(jk.routes.detour.baselineScore.exposureMin < jk.routes.shortest.baselineScore.exposureMin, 'Jakhal detour should reduce smoke exposure');
+  assert.equal(jk.worldPop.status, 'UNAVAILABLE');
+  assert.equal(jk.worldPop.totalPopulation, null);
+});
+
+test('21. resolveDisplayedWind prevents leaking live wind across cities/clusters', () => {
+  const liveDhanbadWind = {
+    clusterId: 'cluster-1',
+    speedKmh: 9.8,
+    fromDeg: 180,
+    gustsKmh: 22.4,
+    gustsStatus: 'LIVE',
+    time: '2027-01-01T17:00 IST',
+    status: 'LIVE',
+  };
+  const jakhalCachedWind = {
+    speedKmh: 7.0,
+    fromDeg: 302,
+    gustsKmh: 11.9,
+    time: '2027-01-01T17:15 IST',
+  };
+  const same = PE.resolveDisplayedWind(liveDhanbadWind, jakhalCachedWind, 'cluster-1');
+  assert.equal(same.status, 'LIVE');
+  assert.equal(same.speedKmh, 9.8);
+  assert.equal(same.isForSelected, true);
+
+  const mismatched = PE.resolveDisplayedWind(liveDhanbadWind, jakhalCachedWind, 'cluster-166');
+  assert.equal(mismatched.status, 'CACHED');
+  assert.equal(mismatched.speedKmh, 7.0);
+  assert.equal(mismatched.fromDeg, 302);
+  assert.equal(mismatched.isForSelected, false);
+});
+
+test('22. backtest_10d.json schema has 10 real rows, honest verdicts, and valid dates', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const bt = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'backtest_10d.json'), 'utf8'));
+  assert.equal(bt.rows.length, 10);
+  const validVerdicts = new Set(['Match', 'Partial', 'Miss']);
+  const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+  for (const r of bt.rows) {
+    assert.ok(dateRe.test(r.date), 'Invalid date: ' + r.date);
+    assert.ok(validVerdicts.has(r.verdict), 'Invalid verdict: ' + r.verdict);
+    assert.ok(r.place && r.reason);
+  }
+  assert.equal(bt.summary.match + bt.summary.partial + bt.summary.miss, 10);
+  assert.ok(bt.summary.miss >= 1, 'Honest backtest should report misses rather than faking 10/10');
+  assert.ok(bt.footnote.includes('FIRMS MAP_KEY'));
+});
+
+test('23. WhatsApp share URL builder and perpendicular detour waypoint helper', () => {
+  const cone = PE.buildSmokeCone(23.7543, 86.3962, 330, 6.5, 2);
+  const cands = PE.computePerpendicularDetourWaypoints([23.7156, 86.3720], [23.7165, 86.4906], cone);
+  assert.equal(cands.length, 4);
+  assert.ok(cands.some((c) => c.outsideCone), 'Expected at least one candidate outside smoke cone');
+  const url = PE.buildWhatsAppShareUrl({
+    cityLabel: 'Dhanbad / Jharia',
+    windSummary: '6.5 km/h from 330° -> SSE',
+    topSites: [{ name: 'Kids Graden Secondary School', etaMin: 17 }],
+    earliestEtaMin: 17,
+    smokeSavedMin: 22.5,
+  });
+  assert.ok(url.startsWith('https://wa.me/?text='));
+  const decoded = decodeURIComponent(url.split('?text=')[1]);
+  assert.ok(decoded.includes('Dhanbad / Jharia'));
+  assert.ok(decoded.includes('Kids Graden Secondary School'));
+  assert.ok(decoded.includes('22.5 min'));
+  assert.ok(decoded.includes('https://karthik4432n.github.io/SkySentra/'));
+});
+
+test('24. Voice clip path mapping returns local neural MP3 only for default Dhanbad baseline', () => {
+  assert.equal(PE.resolveVoiceClipPath('dhanbad', true, 'en-IN'), 'assets/voice/dhanbad-en.mp3');
+  assert.equal(PE.resolveVoiceClipPath('dhanbad', true, 'hi-IN'), 'assets/voice/dhanbad-hi.mp3');
+  assert.equal(PE.resolveVoiceClipPath('dhanbad', true, 'ta-IN'), 'assets/voice/dhanbad-ta.mp3');
+  assert.equal(PE.resolveVoiceClipPath('dhanbad', true, 'te-IN'), 'assets/voice/dhanbad-te.mp3');
+  assert.equal(PE.resolveVoiceClipPath('dhanbad', false, 'en-IN'), null);
+  assert.equal(PE.resolveVoiceClipPath('jakhal', true, 'en-IN'), null);
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const lang of ['en-IN', 'hi-IN', 'ta-IN', 'te-IN']) {
+    const rel = PE.resolveVoiceClipPath('dhanbad', true, lang);
+    const stat = fs.statSync(path.join(__dirname, '..', rel));
+    assert.ok(stat.size > 15000, rel + ' too small: ' + stat.size);
+  }
+});
+
 console.log('');
 console.log(`Summary: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);
