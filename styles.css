@@ -110,9 +110,9 @@ button, input, select { font: inherit; color: inherit; }
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  border: none;
   flex-shrink: 0;
 }
 
@@ -1753,7 +1753,7 @@ button, input, select { font: inherit; color: inherit; }
   }
   .brand-sep, .brand-tag, .region-badge, .sources-footnote { display: none; }
   .brand-name { font-size: 15px; }
-  .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 0; }
   .topbar-center { order: 3; width: 100%; justify-content: flex-start; gap: 5px; flex-wrap: wrap; overflow-x: visible; }
   .city-btn { padding: 3px 7px; font-size: 9.8px; }
   .top-chip { padding: 3px 7px; font-size: 9.6px; gap: 4px; flex-shrink: 0; }

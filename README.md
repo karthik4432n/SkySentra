@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/logo/logo-dark.png" alt="SkySentra logo" width="220" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/logo-transparent-for-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo/logo-transparent-for-light.png" />
+    <img alt="SkySentra logo" src="assets/logo/logo-transparent-for-light.png" width="260" />
+  </picture>
 </p>
 
 # SkySentra
