@@ -635,9 +635,9 @@ button, input, select { font: inherit; color: inherit; }
   line-height: 1;
 }
 .aqi-label { font-size: 17px; font-weight: 700; color: #9ca3af; letter-spacing: -0.02em; }
-.aqi-score { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; color: #f3f4f6; font-variant-numeric: tabular-nums; }
-.aqi-score.is-mod { color: #f3f4f6; }
-.aqi-score.is-good { color: #f3f4f6; }
+.aqi-score { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; color: #fbbf24; font-variant-numeric: tabular-nums; text-shadow: none; }
+.aqi-score.is-mod { color: #fbbf24; }
+.aqi-score.is-good { color: #fbbf24; }
 .aqi-subtag { font-size: 10.5px; color: #9ca3af; font-weight: 600; }
 
 .aqi-bar-wrap {
@@ -957,7 +957,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .plume-arrow { color: #9ca3af; font-weight: 800; font-size: 12px; }
 .plume-meta { display: flex; flex-direction: column; gap: 2px; }
-.plume-meta strong { font-size: 11.5px; color: #e5e7eb; font-variant-numeric: tabular-nums; }
+.plume-meta strong { font-size: 11.5px; color: #fbbf24; font-variant-numeric: tabular-nums; text-shadow: none; }
 .plume-meta span { font-size: 9.8px; color: var(--subtle); }
 
 /* Exposure list */
