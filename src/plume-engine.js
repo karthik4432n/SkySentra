@@ -532,6 +532,93 @@
     };
   }
 
+  /**
+   * Format a human-readable cluster label from available metadata only (never fabricates city names).
+   */
+  function formatClusterLabel(cl) {
+    if (!cl) return 'Unknown cluster';
+    if (cl.regionName) return String(cl.regionName);
+    const rawId = String(cl.id || '').trim();
+    const num = rawId.replace(/^cluster-/i, '').replace(/^C-/i, '');
+    const code = num ? 'Cluster #' + num : 'Cluster';
+    if (Number.isFinite(Number(cl.centroidLat)) && Number.isFinite(Number(cl.centroidLon))) {
+      return code + ' (' + Number(cl.centroidLat).toFixed(2) + '°N, ' + Number(cl.centroidLon).toFixed(2) + '°E)';
+    }
+    return code;
+  }
+
+  /**
+   * Check whether the active wind matches the baseline snapshot for BOTH direction and speed.
+   */
+  function isDefaultWindBaseline(isTop, windFromDeg, windSpeedKmh, baseFromDeg, baseSpeedKmh) {
+    if (!isTop) return false;
+    if (!Number.isFinite(Number(windFromDeg)) || !Number.isFinite(Number(baseFromDeg))) return false;
+    if (!Number.isFinite(Number(windSpeedKmh)) || !Number.isFinite(Number(baseSpeedKmh))) return false;
+    const rawDiff = Math.abs((((Number(windFromDeg) - Number(baseFromDeg)) % 360) + 540) % 360 - 180);
+    const speedDiff = Math.abs(Number(windSpeedKmh) - Number(baseSpeedKmh));
+    return rawDiff < 1 && speedDiff < 0.05;
+  }
+
+  /**
+   * Extract live wind values from Open-Meteo `current` payload without carrying over stale cached gusts.
+   */
+  function extractLiveWind(current) {
+    if (!current || !Number.isFinite(Number(current.wind_direction_10m)) || !Number.isFinite(Number(current.wind_speed_10m))) {
+      return null;
+    }
+    const hasGust = current.wind_gusts_10m !== null &&
+      current.wind_gusts_10m !== undefined &&
+      current.wind_gusts_10m !== '' &&
+      Number.isFinite(Number(current.wind_gusts_10m));
+    return {
+      fromDeg: Number(current.wind_direction_10m),
+      speedKmh: Number(current.wind_speed_10m),
+      gustsKmh: hasGust ? Number(current.wind_gusts_10m) : null,
+      gustsStatus: hasGust ? 'LIVE' : 'UNAVAILABLE',
+      time: current.time ? String(current.time) + ' IST' : '',
+    };
+  }
+
+  const COMPASS_LABELS = {
+    'ta-IN': {
+      N: 'வடக்கு', NNE: 'வட-வடகிழக்கு', NE: 'வடகிழக்கு', ENE: 'கிழக்கு-வடகிழக்கு',
+      E: 'கிழக்கு', ESE: 'கிழக்கு-தென்கிழக்கு', SE: 'தென்கிழக்கு', SSE: 'தெற்கு-தென்கிழக்கு',
+      S: 'தெற்கு', SSW: 'தெற்கு-தென்மேற்கு', SW: 'தென்மேற்கு', WSW: 'மேற்கு-தென்மேற்கு',
+      W: 'மேற்கு', WNW: 'மேற்கு-வடமேற்கு', NW: 'வடமேற்கு', NNW: 'வட-வடமேற்கு',
+    },
+    'hi-IN': {
+      N: 'उत्तर', NNE: 'उत्तर-उत्तरपूर्व', NE: 'उत्तरपूर्व', ENE: 'पूर्व-उत्तरपूर्व',
+      E: 'पूर्व', ESE: 'पूर्व-दक्षिणपूर्व', SE: 'दक्षिणपूर्व', SSE: 'दक्षिण-दक्षिणपूर्व',
+      S: 'दक्षिण', SSW: 'दक्षिण-दक्षिणपश्चिम', SW: 'दक्षिणपश्चिम', WSW: 'पश्चिम-दक्षिणपश्चिम',
+      W: 'पश्चिम', WNW: 'पश्चिम-उत्तरपश्चिम', NW: 'उत्तरपश्चिम', NNW: 'उत्तर-उत्तरपश्चिम',
+    },
+    'te-IN': {
+      N: 'ఉత్తరం', NNE: 'ఉత్తర-ఈశాన్యం', NE: 'ఈశాన్యం', ENE: 'తూర్పు-ఈశాన్యం',
+      E: 'తూర్పు', ESE: 'తూర్పు-ఆగ్నేయం', SE: 'ఆగ్నేయం', SSE: 'దక్షిణ-ఆగ్నేయం',
+      S: 'దక్షిణం', SSW: 'దక్షిణ-నైరుతి', SW: 'నైరుతి', WSW: 'పడమర-నైరుతి',
+      W: 'పడమర', WNW: 'పడమర-వాయవ్యం', NW: 'వాయవ్యం', NNW: 'ఉత్తర-వాయవ్యం',
+    },
+  };
+
+  function localizeCompass(dirCode, lang) {
+    const table = COMPASS_LABELS[lang];
+    return (table && table[dirCode]) ? table[dirCode] : dirCode;
+  }
+
+  function localizeEtaText(etaMin, lang) {
+    if (etaMin === null || etaMin === undefined || !Number.isFinite(Number(etaMin))) {
+      if (lang === 'ta-IN') return 'விரைவில்';
+      if (lang === 'hi-IN') return 'शीघ्र';
+      if (lang === 'te-IN') return 'త్వరలో';
+      return 'soon';
+    }
+    const n = Math.round(Number(etaMin));
+    if (lang === 'ta-IN') return n + ' நிமிடம்';
+    if (lang === 'hi-IN') return n + ' मिनट';
+    if (lang === 'te-IN') return n + ' నిమిషాలు';
+    return n + ' min';
+  }
+
   return {
     parseCsv,
     haversineKm,
@@ -548,5 +635,10 @@
     scoreDetour,
     matchNdmaAlerts,
     selectNearestCpcbStation,
+    formatClusterLabel,
+    isDefaultWindBaseline,
+    extractLiveWind,
+    localizeCompass,
+    localizeEtaText,
   };
 });

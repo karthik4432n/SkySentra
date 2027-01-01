@@ -54,14 +54,14 @@
           </svg>
           <span>Refresh</span>
         </button>
-        <div class="region-badge" aria-label="Operating region">
+        <div class="region-badge" aria-label="India Overview · Deep Pilot: Dhanbad">
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
             <path d="M8 14S12.5 10.1 12.5 6.5A4.5 4.5 0 1 0 3.5 6.5C3.5 10.1 8 14 8 14Z" stroke="#9ca3af" stroke-width="1.4"/>
             <circle cx="8" cy="6.5" r="1.5" fill="#d1d5db"/>
           </svg>
           <div class="region-text">
-            <strong>India</strong>
-            <span>National Operations</span>
+            <strong>India Overview</strong>
+            <span>Deep Pilot: Dhanbad</span>
           </div>
         </div>
       </div>
@@ -156,6 +156,7 @@
               <strong class="aqi-score" id="live-cpcb-pm25">112</strong>
               <span class="aqi-subtag">sub-idx</span>
             </div>
+            <div class="aqi-explain">PM2.5 sub-index (0–500) contributes to overall NAQI above.</div>
             <div class="aqi-bar-wrap" aria-hidden="true">
               <div class="aqi-bar-track"></div>
               <span class="aqi-bar-dot" id="live-aqi-dot" style="left: 22.4%;"></span>
@@ -219,9 +220,12 @@
             <span class="sel-region" id="live-cluster-name">Dhanbad / Jharia Coalfield, Jharkhand</span>
           </div>
           <div class="sel-coords" id="live-cluster-coords">23.75°N, 86.40°E</div>
+          <div class="pilot-note" id="live-pilot-note">
+            <strong>Validation testbed:</strong> Jharia underground coal-fire seam validates cone, exposure &amp; detour logic for sudden fires. For school/hospital safety officer + parents.
+          </div>
 
           <div class="ref-banner" id="live-ref-banner" hidden>
-            Dhanbad (cluster-1) reference snapshot used for population, receptors, and CPCB — no local snapshot fetched for this cluster.
+            Dhanbad C-1 reference snapshot used for population, receptors, and routes — no local snapshot fetched for this cluster.
           </div>
 
           <div class="mini-stats-3">
@@ -259,7 +263,10 @@
               <span class="fp-kicker" id="live-receptor-kicker">EXPOSURE (NEXT 2 HRS)</span>
               <span class="badge is-smoke" id="live-receptor-count">7 sites</span>
             </div>
-            <ul class="exp-list no-scrollbar" id="live-receptor-list"></ul>
+            <div class="exp-scroll-wrap" id="live-exp-wrap">
+              <ul class="exp-list no-scrollbar" id="live-receptor-list"></ul>
+              <div class="exp-scroll-hint" id="live-exp-hint" hidden>Scroll for more ↓</div>
+            </div>
           </div>
 
           <div class="fp-cta-stack">
@@ -268,7 +275,7 @@
                 <path d="M8 2.2A3.6 3.6 0 0 0 4.4 5.8V8.8L3.1 10.6H12.9L11.6 8.8V5.8A3.6 3.6 0 0 0 8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
                 <path d="M6.6 12.2A1.5 1.5 0 0 0 9.4 12.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
               </svg>
-              <span>Alert nearby facilities</span>
+              <span>Open brief &amp; alert script</span>
             </button>
             <button type="button" class="btn-outline btn-full" id="btn-go-brief-from-live">View brief →</button>
           </div>
@@ -283,7 +290,7 @@
         <canvas id="fallback-map-detour" class="fallback-canvas" hidden></canvas>
 
         <div class="ref-banner ref-banner-float" id="detour-ref-banner" hidden>
-          Dhanbad (cluster-1) reference snapshot — map cone, routes, receptors, WorldPop, and CPCB below are NOT local to the selected cluster.
+          Dhanbad C-1 reference snapshot — map cone, routes, receptors, and WorldPop below are NOT local to the selected cluster.
         </div>
 
         <div class="tile-badge" id="tile-mode-detour" hidden>Offline vector map fallback</div>
@@ -407,7 +414,7 @@
                 <path d="M8 2.2A3.6 3.6 0 0 0 4.4 5.8V8.8L3.1 10.6H12.9L11.6 8.8V5.8A3.6 3.6 0 0 0 8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
                 <path d="M6.6 12.2A1.5 1.5 0 0 0 9.4 12.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
               </svg>
-              <span>Alert nearby facilities</span>
+              <span>Open brief &amp; alert script</span>
             </button>
             <button type="button" class="btn-outline btn-full" id="btn-go-brief">View brief →</button>
           </div>
@@ -434,9 +441,10 @@
         <article class="brief-sheet brief-sheet-clean">
           <header class="brief-head">
             <div>
-              <div class="brief-kicker">SkySentra · Action Brief</div>
+              <div class="brief-kicker">SkySentra · Action Brief · For school/hospital safety officer + parents</div>
               <h1 id="brief-title">Dhanbad / Jharia Coalfield, Jharkhand</h1>
               <p class="brief-meta" id="brief-meta">C-1 · Dual-sat Medium · Wind 6.5 km/h SSE · 13.0 km cone</p>
+              <p class="brief-testbed-note" id="brief-testbed-note">Validation testbed: Jharia underground chronic coal-fire seam validates smoke-cone, exposure &amp; detour logic for sudden fires.</p>
             </div>
             <div class="brief-head-actions">
               <span class="badge is-ok" id="brief-ndma-chip">NDMA: No official alert</span>
@@ -445,7 +453,7 @@
           </header>
 
           <div class="ref-banner" id="brief-ref-banner" hidden>
-            Dhanbad (cluster-1) reference snapshot: affected sites, driving routes, WorldPop, and CPCB figures below come from the Dhanbad reference snapshot, not the selected cluster.
+            Dhanbad C-1 reference snapshot: affected sites, driving routes, and WorldPop figures below come from the Dhanbad reference snapshot, not the selected cluster.
           </div>
 
           <!-- 3 Big KPI Numbers ONLY -->
@@ -515,6 +523,7 @@
                 </div>
                 <div class="voice-transcript print-expand" id="voice-transcript" aria-live="polite" hidden></div>
                 <small class="muted-line no-print" id="voice-status">Browser speechSynthesis when available.</small>
+                <small class="voice-arch-note">Voice architecture: Browser Web Speech API is the zero-key fallback used today. Server-side ElevenLabs TTS for regional voices is planned for Phase 2 / production (no live API key or fake calls in this prototype).</small>
               </section>
             </div>
           </div>
@@ -529,7 +538,7 @@
             </button>
           </footer>
           <div class="brief-limits-panel print-expand" id="brief-limits-body" hidden>
-            <strong>Honest limits:</strong> Simplified 136-vertex India border polygon (drops PK/MM/BT border points and may omit tiny coastal edges); flat 2D sector cone (no terrain, plume-rise, or 3D dispersion); community CPCB proxy (not official GoI host, 0–500 sub-index); Open-Meteo AQI is grid model output (not a ground sensor); WorldPop v3 (2025) is a saved gridded estimate for the 43.09 km² SSE polygon; zero invented student or patient counts.
+            <strong>Honest limits:</strong> India Overview · Deep Pilot: Dhanbad. Jharia is a chronic underground coal-fire validation testbed (not a surprise wildfire) built for school/hospital safety officers + parents. Simplified 136-vertex India border polygon (drops PK/MM/BT border points and may omit tiny coastal edges); flat 2D sector cone (no terrain, plume-rise, or 3D dispersion); community CPCB proxy (not official GoI host, 0–500 PM2.5 sub-index contributing to NAQI); Open-Meteo AQI is grid model output (not a ground sensor); WorldPop v3 (2025) is a saved gridded estimate for the default 330° / 6.5 km/h (43.09 km²) SSE polygon; voice alert uses browser Web Speech fallback (no ElevenLabs key today) and warns when a regional voice is missing; zero invented student or patient counts.
           </div>
         </article>
       </div>

@@ -18,16 +18,21 @@
     selectedCluster: SNAP.topCluster,
     windFromDeg: SNAP.wind.fromDeg,
     windSpeedKmh: SNAP.wind.speedKmh,
+    windGustsKmh: Number.isFinite(SNAP.wind.gustsKmh) ? SNAP.wind.gustsKmh : null,
+    windGustsStatus: Number.isFinite(SNAP.wind.gustsKmh) ? 'CACHED' : 'UNAVAILABLE',
     windTime: SNAP.wind.time,
     windStatus: 'CACHED',
+    windClusterId: SNAP.topClusterId,
     modelAqi: { ...SNAP.modelAqi },
     modelAqiStatus: 'MODEL',
+    modelAqiClusterId: SNAP.topClusterId,
     cpcbNearest: SNAP.cpcb.nearestValid ? { ...SNAP.cpcb.nearestValid } : null,
     cpcbNearestStale: SNAP.cpcb.nearestStale ? { ...SNAP.cpcb.nearestStale } : null,
     cpcbIsDistant: Boolean(SNAP.cpcb.isDistant),
     cpcbTruncated: Boolean(SNAP.cpcb.truncated),
     cpcbWarning: SNAP.cpcb.warning || '',
     cpcbStatus: 'CACHED',
+    cpcbClusterId: SNAP.topClusterId,
     firmsStatus: 'CACHED',
     liveSourcesCount: 0,
     liveCone: null,
@@ -190,11 +195,39 @@
     state.detourScore = PE.scoreDetour(SNAP.routes.detour.coords, state.refCone, SNAP.routes.detour.durationSec, state.windSpeedKmh);
   }
 
+  function formatClusterLabel(cl) {
+    return PE.formatClusterLabel(cl);
+  }
+
+  function isLiveForSelected(clusterId) {
+    return clusterId === state.selectedCluster.id;
+  }
+
+  function formatGustLine() {
+    if (Number.isFinite(state.windGustsKmh)) {
+      return 'Gusts ' + state.windGustsKmh.toFixed(1) + ' km/h · Open-Meteo ' + state.windGustsStatus;
+    }
+    return 'Gusts unavailable · Open-Meteo ' + state.windStatus;
+  }
+
+  function updateExposureScrollCue() {
+    const wrap = $('live-exp-wrap');
+    const list = $('live-receptor-list');
+    const hint = $('live-exp-hint');
+    if (!wrap || !list || !hint) return;
+    const isScrollable = list.scrollHeight > list.clientHeight + 4;
+    const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 4;
+    const showCue = isScrollable && !atBottom;
+    wrap.classList.toggle('has-more', showCue);
+    hint.hidden = !showCue;
+  }
+
   function buildVoiceTranscript(lang) {
     const cl = state.selectedCluster;
     const isTop = isTopClusterSelected();
-    const region = cl.regionName || (cl.centroidLat.toFixed(3) + '°N, ' + cl.centroidLon.toFixed(3) + '°E');
-    const dir = compassDir(state.liveCone.downwindDeg);
+    const region = formatClusterLabel(cl);
+    const dirCode = compassDir(state.liveCone.downwindDeg);
+    const dir = PE.localizeCompass(dirCode, lang);
     const nSites = state.affectedReceptors.length;
     const { schools } = countFacilityTypes(state.affectedReceptors);
     const first = state.affectedReceptors[0];
@@ -203,10 +236,10 @@
     const detourBetter = dExp < sExp;
     const saved = Math.max(0, sExp - dExp).toFixed(1);
     const extraMin = Math.max(0, SNAP.routes.detour.durationMin - SNAP.routes.shortest.durationMin).toFixed(1);
-    const etaTxt = first ? first.etaMin + ' min' : 'soon';
-    const siteTxt = first ? first.name : 'downwind areas';
+    const etaTxt = PE.localizeEtaText(first ? first.etaMin : null, lang);
+    const siteTxt = first ? first.name : (lang === 'ta-IN' ? 'காற்று வீசும் பகுதிகள்' : lang === 'hi-IN' ? 'हवा की दिशा वाले क्षेत्र' : lang === 'te-IN' ? 'గాలి వీచే ప్రాంతాలు' : 'downwind areas');
 
-    const refNoteEn = isTop ? '' : ' (Dhanbad cluster-1 reference snapshot used for facilities and routes.)';
+    const refNoteEn = isTop ? '' : ' (Dhanbad C-1 reference snapshot used for facilities and routes.)';
     const refNoteHi = isTop ? '' : ' (सुविधाओं और रास्तों के लिए धनबाद क्लस्टर-1 संदर्भ डेटा दिखाया गया है।)';
     const refNoteTa = isTop ? '' : ' (நிறுவனங்கள் மற்றும் பாதைகளுக்கு தன்பாத் கிளஸ்டர்-1 குறிப்பு தரவு காட்டப்படுகிறது.)';
     const refNoteTe = isTop ? '' : ' (కేంద్రాలు మరియు మార్గాలకు ధన్‌బాద్ క్లస్టర్-1 సూచన డేటా చూపబడింది.)';
@@ -228,7 +261,7 @@
         ? `மாற்றுப் பாதை ${saved} நிமிட புகைப் பாதிப்பைக் குறைக்கும்.`
         : (dExp === sExp
           ? `இரு பாதைகளிலும் புகைப் பாதிப்பு சமம் (${sExp.toFixed(1)} நிமிடம்); குறுகிய பாதையை எடுத்து ${extraMin} நிமிடம் சேமிக்கவும்.`
-          : `குறுகிய பாதையே சுத்தமானது (${sExp.toFixed(1)} நிமிடம் vs ${dExp.toFixed(1)} நிமிடம் புகை); அதையே எடுத்து ${extraMin} நிமிடம் சேமிக்கவும்.`);
+          : `குறுகிய பாதையே சுத்தமானது (${sExp.toFixed(1)} நிமிடம், மாற்றுப் பாதையில் ${dExp.toFixed(1)} நிமிடம் புகை); அதையே எடுத்து ${extraMin} நிமிடம் சேமிக்கவும்.`);
       return `ஸ்கைசென்ட்ரா எச்சரிக்கை: ${region} அருகே தீ கண்டறியப்பட்டுள்ளது. காற்று மணிக்கு ${state.windSpeedKmh} கி.மீ வேகத்தில் ${dir} திசையில் வீசுகிறது. ${nSites} ${targetTa} (${siteTxt}) புகைப் பாதையில் உள்ளன; சுமார் ${etaTxt} இல் புகை சேரலாம். ${indoorTa} ${routeTa}${refNoteTa}`;
     }
     if (lang === 'te-IN') {
@@ -238,7 +271,7 @@
         ? `ప్రత్యామ్నాయ మార్గం ${saved} నిమిషాల పొగ ప్రమాదాన్ని తగ్గిస్తుంది.`
         : (dExp === sExp
           ? `రెండు మార్గాలలో పొగ ప్రమాదం సమానం (${sExp.toFixed(1)} నిమిషాలు); తక్కువ దూర మార్గాన్ని ఎంచుకుని ${extraMin} నిమిషాలు ఆదా చేయండి.`
-          : `తక్కువ దూర మార్గమే శుభ్రంగా ఉంది (${sExp.toFixed(1)} నిமிషాలు vs ${dExp.toFixed(1)} నిమిషాలు పొగ); దానినే ఎంచుకుని ${extraMin} నిమిషాలు ఆదా చేయండి.`);
+          : `తక్కువ దూర మార్గమే శుభ్రంగా ఉంది (${sExp.toFixed(1)} నిమిషాలు, ప్రత్యామ్నాయంలో ${dExp.toFixed(1)} నిమిషాలు పొగ); దానినే ఎంచుకుని ${extraMin} నిమిషాలు ఆదా చేయండి.`);
       return `స్కైసెంట్రా హెచ్చరిక: ${region} సమీపంలో మంటలు గుర్తించబడ్డాయి. గాలి గంటకు ${state.windSpeedKmh} కి.మీ వేగంతో ${dir} దిశలో వీస్తోంది. ${nSites} ${targetTe} (${siteTxt}) పొగ మార్గంలో ఉన్నాయి; సుమారు ${etaTxt} లో పొగ చేరవచ్చు. ${indoorTe} ${routeTe}${refNoteTe}`;
     }
     const targetEn = schools > 0
@@ -264,11 +297,12 @@
       ulEl.innerHTML = '<li class="rec-empty">No mapped OSM hospitals/clinics/schools inside this ' + Math.round(state.windFromDeg) + '° cone.</li>';
       return;
     }
-    for (const r of list) {
+    list.forEach((r, idx) => {
       const urgent = r.etaMin <= 30;
       const li = document.createElement('li');
       li.className = 'exp-item';
       li.innerHTML =
+        '<span class="exp-idx' + (urgent ? ' is-urgent' : '') + '">' + (idx + 1) + '</span>' +
         '<span class="exp-icon">' + facilitySvg(r.type, 13) + '</span>' +
         '<div class="exp-body">' +
           '<span class="exp-name" title="' + escapeHtml(r.name) + '">' + escapeHtml(r.name) + '</span>' +
@@ -276,7 +310,7 @@
         '</div>' +
         '<span class="exp-dot ' + (urgent ? 'is-high' : 'is-med') + '" title="' + (urgent ? 'ETA <= 30 min' : 'ETA > 30 min') + '"></span>';
       ulEl.appendChild(li);
-    }
+    });
   }
 
   function renderTopBar() {
@@ -309,12 +343,13 @@
     if (arrow) arrow.setAttribute('transform', 'rotate(' + cone.downwindDeg + ' 38 38)');
     $('live-wind-val').textContent = state.windSpeedKmh.toFixed(1) + ' km/h';
     $('live-wind-sub').textContent = 'From ' + Math.round(state.windFromDeg) + '° → ' + dir;
-    $('live-wind-gust').textContent = 'Gusts ' + SNAP.wind.gustsKmh.toFixed(1) + ' km/h · Open-Meteo ' + state.windStatus;
+    $('live-wind-gust').textContent = formatGustLine();
 
     // Air Quality card (short-first: station + dist + honest distant warning)
+    const cpcbLocal = isTop || isLiveForSelected(state.cpcbClusterId);
     const cp = state.cpcbNearest;
     const cat = cpcbCategoryInfo(cp ? cp.aqi : NaN);
-    $('live-aqi-kicker').textContent = isTop ? 'AQI · NEAR PLUME' : 'AQI · DHANBAD REF';
+    $('live-aqi-kicker').textContent = isTop ? 'AQI · NEAR PLUME' : (cpcbLocal ? 'AQI · ' + shortClusterId(cl.id) : 'AQI · DHANBAD REF');
     $('live-aqi-cat').className = 'badge ' + cat.badge;
     $('live-aqi-cat').textContent = cp && cp.aqi !== null ? 'NAQI ' + cp.aqi + ' · ' + cat.label : cat.label;
     const pm25Val = cp && cp.pollutants && cp.pollutants.pm25 !== undefined ? cp.pollutants.pm25 : (cp ? cp.aqi : null);
@@ -336,7 +371,8 @@
     $('live-cpcb-meta').textContent = cp
       ? cp.name + ' (' + Number(cp.distFromDhanbadRefKm).toFixed(2) + ' km) · 0–500 proxy'
       : 'No valid proxy station';
-    $('live-model-line').textContent = 'Open-Meteo model: US AQI ' + state.modelAqi.usAqi + ' · PM2.5 ' + Number(state.modelAqi.pm25).toFixed(1) + ' µg/m³';
+    const modelLocal = isTop || isLiveForSelected(state.modelAqiClusterId);
+    $('live-model-line').textContent = 'Open-Meteo model' + (modelLocal ? '' : ' (Dhanbad ref)') + ': US AQI ' + state.modelAqi.usAqi + ' · PM2.5 ' + Number(state.modelAqi.pm25).toFixed(1) + ' µg/m³';
 
     // Honest Confidence card (2 real satellites only; never says High for 33% / ~10h gap)
     const cCls = confBadgeClass(cl.confidence);
@@ -359,8 +395,9 @@
     $('live-active-badge').className = 'badge ' + (cl.dualConfirmed ? 'is-fire' : 'is-smoke');
     $('live-active-badge').textContent = cl.dualConfirmed ? 'ACTIVE' : 'SINGLE-SAT';
     $('live-cluster-id').textContent = shortClusterId(cl.id);
-    $('live-cluster-name').textContent = cl.regionName || ('Cluster ' + cl.id);
+    $('live-cluster-name').textContent = formatClusterLabel(cl);
     $('live-cluster-coords').textContent = cl.centroidLat.toFixed(2) + '°N, ' + cl.centroidLon.toFixed(2) + '°E';
+    $('live-pilot-note').hidden = !isTop;
     $('live-ref-banner').hidden = isTop;
 
     $('live-stat-frp').textContent = cl.maxFrp.toFixed(1) + ' MW';
@@ -368,19 +405,20 @@
     $('live-stat-conf').textContent = cl.confidence;
     $('live-stat-conf-sub').textContent = cl.dualConfirmed ? cl.maxModisConfidence + '% MODIS' : 'VIIRS only';
 
-    const isDefaultWind = isTop && Math.abs(state.windFromDeg - SNAP.wind.fromDeg) < 1;
+    const isDefaultWind = PE.isDefaultWindBaseline(isTop, state.windFromDeg, state.windSpeedKmh, SNAP.wind.fromDeg, SNAP.wind.speedKmh);
     $('live-cone-val').textContent = 'To ' + dir + ' · ' + cone.lengthKm.toFixed(1) + ' km (2h)';
     $('live-pop-line').textContent = !isTop
       ? 'ESTIMATE: ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' in saved Dhanbad 43.1 km² SSE polygon'
       : (isDefaultWind
         ? 'ESTIMATE: ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' in saved ' + SNAP.worldPop.areaKm2.toFixed(1) + ' km² SSE polygon'
-        : 'Saved SSE polygon: ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' (' + SNAP.worldPop.areaKm2.toFixed(1) + ' km² · not re-queried for ' + Math.round(state.windFromDeg) + '°)');
+        : 'Saved SSE polygon: ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' (' + SNAP.worldPop.areaKm2.toFixed(1) + ' km² · baseline 330° / ' + SNAP.wind.speedKmh.toFixed(1) + ' km/h only)');
 
     $('live-receptor-kicker').textContent = isTop ? 'EXPOSURE (NEXT 2 HRS)' : 'EXPOSURE (DHANBAD REF)';
     const breakdown = facilityBreakdownText(state.affectedReceptors);
     $('live-receptor-count').textContent = state.affectedReceptors.length + ' site' + (state.affectedReceptors.length === 1 ? '' : 's') + (breakdown ? '' : '');
     $('live-receptor-count').title = breakdown || '0 sites in cone';
     renderExposureList($('live-receptor-list'), state.affectedReceptors);
+    requestAnimationFrame(updateExposureScrollCue);
   }
 
   function renderDetourPanels() {
@@ -430,12 +468,12 @@
     }
 
     $('wind-slider-readout').textContent = 'From ' + Math.round(state.windFromDeg) + '° → ' + dir + ' (' + Math.round(cone.downwindDeg) + '°)';
-    const isLiveAngle = isTop && Math.abs(state.windFromDeg - SNAP.wind.fromDeg) < 1;
+    const isLiveAngle = PE.isDefaultWindBaseline(isTop, state.windFromDeg, state.windSpeedKmh, SNAP.wind.fromDeg, SNAP.wind.speedKmh);
     $('wind-pop-note').textContent = !isTop
-      ? 'Dhanbad (cluster-1) reference snapshot: routes & sites are NOT local to ' + shortClusterId(cl.id) + '.'
+      ? 'Dhanbad C-1 reference snapshot: routes & sites are NOT local to ' + formatClusterLabel(cl) + '.'
       : (isLiveAngle
-        ? 'WorldPop ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' matches saved live 330° (' + SNAP.worldPop.areaKm2.toFixed(1) + ' km²) SSE polygon.'
-        : 'Rotated preview (' + Math.round(state.windFromDeg) + '°): sites & routes update live; WorldPop ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' is saved 330° polygon only.');
+        ? 'WorldPop ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' matches saved live 330° / ' + SNAP.wind.speedKmh.toFixed(1) + ' km/h (' + SNAP.worldPop.areaKm2.toFixed(1) + ' km²) SSE polygon.'
+        : 'Preview (' + Math.round(state.windFromDeg) + '° / ' + state.windSpeedKmh.toFixed(1) + ' km/h): sites & routes update live; WorldPop ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' is saved 330° / ' + SNAP.wind.speedKmh.toFixed(1) + ' km/h polygon only.');
 
     // Confidence breakdown (short line by default, details behind click)
     $('det-conf-badge').className = 'badge ' + confBadgeClass(cl.confidence);
@@ -447,9 +485,10 @@
       '<div class="kv-row"><span>MODIS C6.1</span><strong>' + (cl.dualConfirmed ? cl.maxModisConfidence + '% conf · ~' + Math.round(cl.timeGapHrs) + 'h gap' : 'No match (10 km)') + '</strong></div>';
 
     // Ground vs Model AQI (collapsed by default, honest distance/warning chip visible on header!)
+    const cpcbLocal = isTop || isLiveForSelected(state.cpcbClusterId);
     const cp = state.cpcbNearest;
-    $('det-aqi-kicker').textContent = isTop ? 'Ground vs Model AQI' : 'AQI (Dhanbad Ref)';
-    $('det-aqi-badge').textContent = isTop ? 'Proxy vs Model' : 'Reference';
+    $('det-aqi-kicker').textContent = (isTop || cpcbLocal) ? 'Ground vs Model AQI' : 'AQI (Dhanbad Ref)';
+    $('det-aqi-badge').textContent = (isTop || cpcbLocal) ? 'Proxy vs Model' : 'Reference';
     const aqiChip = $('det-aqi-chip');
     if (cp) {
       if (state.cpcbIsDistant) {
@@ -469,6 +508,10 @@
       $('det-cpcb-aqi').textContent = cp.aqi !== null ? String(cp.aqi) : '—';
       $('det-cpcb-name').textContent = cp.name + ' (' + Number(cp.distFromDhanbadRefKm).toFixed(2) + ' km)';
       $('det-cpcb-detail').textContent = 'PM2.5 ' + (cp.pollutants && cp.pollutants.pm25 !== undefined ? cp.pollutants.pm25 : '—') + ' · PM10 ' + (cp.pollutants && cp.pollutants.pm10 !== undefined ? cp.pollutants.pm10 : '—') + ' (0–500)';
+    } else {
+      $('det-cpcb-aqi').textContent = '—';
+      $('det-cpcb-name').textContent = 'No valid proxy station';
+      $('det-cpcb-detail').textContent = 'PM2.5 — · PM10 — (0–500)';
     }
     const detWarn = $('det-cpcb-warn');
     if (state.cpcbWarning) {
@@ -519,10 +562,11 @@
     const first = state.affectedReceptors[0];
 
     $('brief-ref-banner').hidden = isTop;
-    $('brief-title').textContent = cl.regionName || ('Cluster ' + shortClusterId(cl.id));
+    $('brief-title').textContent = formatClusterLabel(cl);
     $('brief-meta').textContent =
       shortClusterId(cl.id) + ' · ' + (cl.dualConfirmed ? 'Dual-sat ' : 'Single-sat ') + cl.confidence +
       ' · Wind ' + state.windSpeedKmh.toFixed(1) + ' km/h ' + dir + ' · ' + cone.lengthKm.toFixed(1) + ' km cone';
+    $('brief-testbed-note').hidden = !isTop;
     $('brief-ndma-chip').textContent = 'NDMA: ' + SNAP.ndma.message.replace(/\.$/, '');
 
     // 3 Big KPI numbers ONLY
@@ -627,20 +671,21 @@
       : (d.exposureMin === s.exposureMin
         ? 'Real road geometries; tie (' + s.exposureMin.toFixed(1) + ' min), shortest preferred'
         : 'Real road geometries; shortest cleaner by ' + shortSaved.toFixed(1) + ' min');
-    const refTag = isTop ? '' : ' (Dhanbad cluster-1 ref)';
+    const refTag = isTop ? '' : ' (Dhanbad C-1 ref)';
     const cp = state.cpcbNearest;
     const cpVal = cp
       ? 'NAQI ' + cp.aqi + ' · PM2.5 ' + (cp.pollutants && cp.pollutants.pm25 !== undefined ? cp.pollutants.pm25 : '—') + ' · ' + Number(cp.distFromDhanbadRefKm).toFixed(2) + ' km'
       : 'No valid station';
     const cpNote = (cp ? cp.name + ' (' + Number(cp.distFromDhanbadRefKm).toFixed(2) + ' km)' : '—') +
-      '; non-GoI proxy, 0–500 sub-index' +
-      (state.cpcbWarning ? '. WARNING: ' + state.cpcbWarning : '') + refTag;
+      '; non-GoI proxy, 0–500 PM2.5 sub-index contributing to NAQI' +
+      (state.cpcbWarning ? '. WARNING: ' + state.cpcbWarning : '') +
+      (isTop || isLiveForSelected(state.cpcbClusterId) ? '' : refTag);
 
     const sources = [
       ['NASA FIRMS VIIRS N20', state.firmsStatus, state.allFiresCount.toLocaleString() + ' India / ' + SNAP.counts.viirsCsvTotal.toLocaleString() + ' CSV', formatUtcShort(SNAP.timestamps.viirsLatestUtc), 'South Asia 24h NRT; filtered by simplified 136-vertex India boundary polygon (drops PK/MM/BT border points and may omit tiny coastal edges).'],
       ['NASA FIRMS MODIS C6.1', state.firmsStatus, (SNAP.counts.modisIndiaPolygon || SNAP.counts.modisIndiaBbox) + ' India / ' + SNAP.counts.modisCsvTotal + ' CSV', formatUtcShort(SNAP.timestamps.modisLatestUtc), state.dualCount + ' dual-confirmed clusters; selected cluster: ' + (cl.confidenceReason || '')],
-      ['Open-Meteo Wind', state.windStatus, state.windSpeedKmh.toFixed(1) + ' km/h from ' + Math.round(state.windFromDeg) + '°', state.windTime, 'Gusts ' + SNAP.wind.gustsKmh + ' km/h; drives downwind 2D smoke cone sector.'],
-      ['Open-Meteo Air Quality', state.modelAqiStatus, 'US AQI ' + state.modelAqi.usAqi + ' · PM2.5 ' + Number(state.modelAqi.pm25).toFixed(1) + ' µg/m³', state.modelAqi.time, 'Grid model output (NOT a ground sensor)' + refTag + '.'],
+      ['Open-Meteo Wind', state.windStatus, state.windSpeedKmh.toFixed(1) + ' km/h from ' + Math.round(state.windFromDeg) + '°', state.windTime, formatGustLine() + '; drives downwind 2D smoke cone sector.'],
+      ['Open-Meteo Air Quality', state.modelAqiStatus, 'US AQI ' + state.modelAqi.usAqi + ' · PM2.5 ' + Number(state.modelAqi.pm25).toFixed(1) + ' µg/m³', state.modelAqi.time, 'Grid model output (NOT a ground sensor)' + (isTop || isLiveForSelected(state.modelAqiClusterId) ? '' : refTag) + '.'],
       ['CPCB Community Proxy', state.cpcbStatus, cpVal, cp ? formatUtcShort(cp.hour) : '—', cpNote],
       ['OSM Overpass', 'CACHED', SNAP.counts.overpassNamedPlaces + ' named sites (' + state.affectedReceptors.length + ' in cone)', SNAP.capturedLabel, 'Real school/hospital/clinic names and positions (zero invented headcounts)' + refTag + '.'],
       ['OSRM Driving Routes', 'CACHED', 'Short ' + SNAP.routes.shortest.distanceKm + ' km / Detour ' + SNAP.routes.detour.distanceKm + ' km', SNAP.capturedLabel, osrmNote + refTag + '.'],
@@ -790,6 +835,34 @@
       callouts: L.layerGroup().addTo(detourMap),
       origin: L.layerGroup().addTo(detourMap),
     };
+
+    let relayoutTimer = null;
+    const scheduleDetourCallouts = () => {
+      clearTimeout(relayoutTimer);
+      relayoutTimer = setTimeout(() => {
+        if (state.screen === 'detour' && state.detourMap) {
+          layoutDetourCallouts();
+        }
+      }, 45);
+    };
+    detourMap.on('zoomend', scheduleDetourCallouts);
+    detourMap.on('moveend', scheduleDetourCallouts);
+    liveMap.on('zoomend', () => {
+      if (state.screen === 'live' && state.zoomedCluster && isTopClusterSelected()) {
+        renderLiveMapLayers();
+      }
+    });
+    window.addEventListener('resize', () => {
+      updateExposureScrollCue();
+      if (state.screen === 'detour' && state.detourMap) {
+        clearTimeout(relayoutTimer);
+        relayoutTimer = setTimeout(() => {
+          state.detourMap.invalidateSize();
+          fitDetourBounds();
+          layoutDetourCallouts();
+        }, 120);
+      }
+    });
   }
 
   function enableFallback(which) {
@@ -798,47 +871,291 @@
     $(which === 'live' ? 'tile-mode-live' : 'tile-mode-detour').hidden = false;
   }
 
-  function addStaggeredSitePills(layerGroup, receptors) {
-    const isMobile = window.innerWidth <= 980;
-    // Desktop tuned offsets (zero overlap at 1440x900); mobile tighter offsets so left pills stay inside 390px viewport
-    const desktopOffsets = [
-      [-200, -26], // 0: Kids Graden Secondary School -> far left-up
-      [14, -24],   // 1: Anand Bhavan and school -> right-up
-      [-134, 8],   // 2: Matri Sadan -> left-down
-      [12, -10],   // 3: Jeenagora BCCL Hospital -> right
-      [-176, -10], // 4: Sai Seva Sadan Clinic -> left
-      [-158, 10],  // 5: Sudamdih Hospital -> left-down
-      [10, -12],   // 6: Saraswati Vidya Mandir -> right (Sindri corner)
-    ];
-    const mobileOffsets = [
-      [-10, -26],  // 0: Kids Graden -> shifted right so it never clips off left edge on 390px
-      [10, -10],   // 1: Anand Bhavan -> right
-      [-98, 10],   // 2: Matri Sadan -> short left-down
-      [10, -8],    // 3: Jeenagora -> right
-      [-96, -8],   // 4: Sai Seva -> left
-      [-92, 10],   // 5: Sudamdih -> left-down
-      [-72, 12],   // 6: Saraswati -> slightly left
-    ];
-    const offsets = isMobile ? mobileOffsets : desktopOffsets;
-    const maxLen = isMobile ? 12 : 19;
-    receptors.forEach((r, idx) => {
-      const urgent = r.etaMin <= 30;
-      const off = offsets[idx % offsets.length];
+  function rectsOverlap(a, b, pad) {
+    const p = pad || 0;
+    return !(
+      a.x + a.w + p <= b.x ||
+      b.x + b.w + p <= a.x ||
+      a.y + a.h + p <= b.y ||
+      b.y + b.h + p <= a.y
+    );
+  }
+
+  function overlapArea(a, b, pad) {
+    const p = pad || 0;
+    const ox = Math.max(0, Math.min(a.x + a.w + p, b.x + b.w + p) - Math.max(a.x, b.x));
+    const oy = Math.max(0, Math.min(a.y + a.h + p, b.y + b.h + p) - Math.max(a.y, b.y));
+    return ox * oy;
+  }
+
+  function rectHitsPoint(rect, pt, radius) {
+    const cx = Math.max(rect.x, Math.min(pt.x, rect.x + rect.w));
+    const cy = Math.max(rect.y, Math.min(pt.y, rect.y + rect.h));
+    const dx = pt.x - cx;
+    const dy = pt.y - cy;
+    return dx * dx + dy * dy < radius * radius;
+  }
+
+  function nearestPointOnRect(rect, pt) {
+    return {
+      x: Math.max(rect.x, Math.min(pt.x, rect.x + rect.w)),
+      y: Math.max(rect.y, Math.min(pt.y, rect.y + rect.h)),
+    };
+  }
+
+  function pickNonOverlappingBox(anchor, w, h, placed, dots, safe, outVec, candidateOffsets) {
+    const clampedX = (x) => Math.max(safe.minX, Math.min(safe.maxX - w, x));
+    const clampedY = (y) => Math.max(safe.minY, Math.min(safe.maxY - h, y));
+
+    const prefAngle = Math.atan2(outVec.y, outVec.x);
+    const offsets = candidateOffsets.slice().sort((a, b) => {
+      const aa = Math.atan2(a[1], a[0]);
+      const bb = Math.atan2(b[1], b[0]);
+      const da = Math.abs(Math.atan2(Math.sin(aa - prefAngle), Math.cos(aa - prefAngle)));
+      const db = Math.abs(Math.atan2(Math.sin(bb - prefAngle), Math.cos(bb - prefAngle)));
+      const ra = Math.hypot(a[0], a[1]);
+      const rb = Math.hypot(b[0], b[1]);
+      return (ra + da * 18) - (rb + db * 18);
+    });
+
+    let best = null;
+    let bestScore = Infinity;
+
+    for (const [dx, dy] of offsets) {
+      const rawX = dx >= 0 ? anchor.x + dx : anchor.x + dx - w;
+      const rawY = dy >= 0 ? anchor.y + dy - h * 0.25 : anchor.y + dy - h * 0.75;
+      const x = clampedX(rawX);
+      const y = clampedY(rawY);
+      const cand = { x, y, w, h };
+
+      let score = 0;
+      for (const p of placed) {
+        if (rectsOverlap(cand, p, 5)) {
+          score += 20000 + overlapArea(cand, p, 5) * 4;
+        }
+      }
+      for (const d of dots) {
+        if (rectHitsPoint(cand, d, 9)) {
+          score += 2500;
+        }
+      }
+      score += (Math.abs(x - rawX) + Math.abs(y - rawY)) * 8;
+      const np = nearestPointOnRect(cand, anchor);
+      const dist = Math.hypot(np.x - anchor.x, np.y - anchor.y);
+      score += dist * 0.8;
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = cand;
+        if (score < 35) break;
+      }
+    }
+
+    if (bestScore >= 20000) {
+      const stepX = Math.max(16, Math.round(w * 0.45));
+      const stepY = Math.max(12, Math.round(h * 0.75));
+      for (let y = safe.minY; y <= safe.maxY - h; y += stepY) {
+        for (let x = safe.minX; x <= safe.maxX - w; x += stepX) {
+          const cand = { x, y, w, h };
+          let score = 0;
+          for (const p of placed) {
+            if (rectsOverlap(cand, p, 4)) {
+              score += 20000 + overlapArea(cand, p, 4) * 4;
+            }
+          }
+          for (const d of dots) {
+            if (rectHitsPoint(cand, d, 8)) score += 1800;
+          }
+          const np = nearestPointOnRect(cand, anchor);
+          score += Math.hypot(np.x - anchor.x, np.y - anchor.y) * 1.1;
+          if (score < bestScore) {
+            bestScore = score;
+            best = cand;
+          }
+        }
+      }
+    }
+
+    return best || { x: clampedX(anchor.x + 12), y: clampedY(anchor.y - h / 2), w, h };
+  }
+
+  function buildRadialOffsets(radii, steps) {
+    const out = [];
+    for (const r of radii) {
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        out.push([Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)]);
+      }
+    }
+    return out;
+  }
+
+  function placeCollisionAwareLabels(map, layerGroup, items, safe, extraDots) {
+    if (!map || !layerGroup || !items.length) return;
+    layerGroup.clearLayers();
+    const placed = [];
+    const allDots = items.map((it) => it.anchorPx).concat(extraDots || []);
+    const centroid = items.reduce((acc, it) => ({ x: acc.x + it.anchorPx.x, y: acc.y + it.anchorPx.y }), { x: 0, y: 0 });
+    centroid.x /= items.length;
+    centroid.y /= items.length;
+
+    const radialOffsets = buildRadialOffsets([10, 24, 42, 66, 94, 126, 160], 12);
+
+    const stage = document.createElement('div');
+    stage.style.cssText = 'position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;z-index:-1;';
+    document.body.appendChild(stage);
+    items.forEach((it) => {
+      const el = document.createElement('div');
+      el.innerHTML = it.html;
+      const child = el.firstElementChild || el;
+      stage.appendChild(child);
+      const rect = child.getBoundingClientRect();
+      it.w = Math.ceil(rect.width) || it.estW || 90;
+      it.h = Math.ceil(rect.height) || it.estH || 20;
+    });
+    stage.remove();
+
+    for (const it of items) {
+      const outVec = {
+        x: it.preferDx !== undefined ? it.preferDx : (it.anchorPx.x - centroid.x) || 1,
+        y: it.preferDy !== undefined ? it.preferDy : (it.anchorPx.y - centroid.y) || -1,
+      };
+      const box = pickNonOverlappingBox(it.anchorPx, it.w, it.h, placed, allDots, safe, outVec, radialOffsets);
+      placed.push(box);
+
+      const near = nearestPointOnRect(box, it.anchorPx);
+      const leaderDist = Math.hypot(near.x - it.anchorPx.x, near.y - it.anchorPx.y);
+      if (leaderDist > 9) {
+        const startLL = map.containerPointToLatLng(L.point(it.anchorPx.x, it.anchorPx.y));
+        const endLL = map.containerPointToLatLng(L.point(near.x, near.y));
+        L.polyline([startLL, endLL], {
+          color: it.leaderColor || 'rgba(245, 158, 11, 0.72)',
+          weight: 1.15,
+          dashArray: '3 3',
+          interactive: false,
+        }).addTo(layerGroup);
+      }
+
+      const tlLL = map.containerPointToLatLng(L.point(box.x, box.y));
       const icon = L.divIcon({
         className: 'map-callout-icon',
-        iconSize: null,
-        html:
-          '<div class="map-site-pill' + (urgent ? ' is-urgent' : '') + '">' +
-            facilitySvg(r.type, isMobile ? 9 : 11) +
+        iconSize: [box.w, box.h],
+        iconAnchor: [0, 0],
+        html: it.html,
+      });
+      const marker = L.marker(tlLL, { icon, interactive: Boolean(it.tooltip) });
+      if (it.tooltip) marker.bindTooltip(it.tooltip);
+      marker.addTo(layerGroup);
+    }
+  }
+
+  function addStaggeredSitePills(map, layerGroup, receptors) {
+    if (!map || !layerGroup || !receptors.length) return;
+    const size = map.getSize();
+    const isMobile = window.innerWidth <= 980;
+    const safe = isMobile
+      ? { minX: 6, maxX: size.x - 6, minY: 6, maxY: size.y - 6 }
+      : { minX: 300, maxX: size.x - 314, minY: 14, maxY: size.y - 24 };
+    const maxLen = size.x >= 1380 ? 17 : 13;
+    const items = receptors.map((r, idx) => {
+      const urgent = r.etaMin <= 30;
+      const html = isMobile
+        ? '<div class="map-site-badge' + (urgent ? ' is-urgent' : '') + '">' + (idx + 1) + '</div>'
+        : '<div class="map-site-pill' + (urgent ? ' is-urgent' : '') + '">' +
+            facilitySvg(r.type, 10) +
             '<span>' + escapeHtml(shortSiteName(r.name, maxLen)) + '</span>' +
             '<span class="pill-dist">' + r.distKm.toFixed(1) + ' km</span>' +
-          '</div>',
-        iconAnchor: [-off[0], -off[1]],
-      });
-      L.marker([r.lat, r.lon], { icon, interactive: true })
-        .bindTooltip('<strong>' + escapeHtml(r.name) + '</strong> (' + r.type + ')<br>' + r.distKm.toFixed(2) + ' km · ETA ' + r.etaMin + ' min')
-        .addTo(layerGroup);
+          '</div>';
+      return {
+        anchorPx: map.latLngToContainerPoint([r.lat, r.lon]),
+        html,
+        estW: isMobile ? 20 : 140,
+        estH: isMobile ? 20 : 22,
+        leaderColor: urgent ? 'rgba(239, 68, 68, 0.72)' : 'rgba(245, 158, 11, 0.72)',
+        tooltip: '<strong>#' + (idx + 1) + ' ' + escapeHtml(r.name) + '</strong> (' + r.type + ')<br>' + r.distKm.toFixed(2) + ' km · ETA ' + r.etaMin + ' min',
+      };
     });
+    placeCollisionAwareLabels(map, layerGroup, items, safe, []);
+  }
+
+  function layoutDetourCallouts() {
+    const map = state.detourMap;
+    if (!map || !state.detourLayers || !state.detourLayers.callouts) return;
+    const size = map.getSize();
+    if (size.x < 40 || size.y < 40) return;
+    const isMobile = window.innerWidth <= 980;
+    const isNarrowDesktop = !isMobile && window.innerWidth < 1380;
+    const safe = isMobile
+      ? { minX: 6, maxX: size.x - 6, minY: 6, maxY: size.y - 6 }
+      : { minX: 300, maxX: size.x - 314, minY: 14, maxY: size.y - 148 };
+
+    const detourBetter = state.detourScore.exposureMin < state.shortScore.exposureMin;
+    const detCoords = SNAP.routes.detour.coords;
+    const shoCoords = SNAP.routes.shortest.coords;
+    const detAnchorLL = detCoords[Math.floor(detCoords.length * 0.58)] || routeMidpoint(detCoords);
+    const shoAnchorLL = shoCoords[Math.floor(shoCoords.length * 0.22)] || routeMidpoint(shoCoords);
+
+    const items = [
+      {
+        kind: 'route',
+        anchorPx: map.latLngToContainerPoint(detAnchorLL),
+        preferDx: 1,
+        preferDy: -1,
+        estW: isMobile ? 116 : 154,
+        estH: isMobile ? 40 : 52,
+        leaderColor: detourBetter ? 'rgba(34, 197, 94, 0.85)' : 'rgba(239, 68, 68, 0.85)',
+        html:
+          '<div class="map-route-card ' + (detourBetter ? 'is-detour' : 'is-short') + '">' +
+            '<strong>' + (detourBetter ? 'Clean detour' : 'Northern detour') + '</strong>' +
+            '<span>' + SNAP.routes.detour.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.detour.durationMin.toFixed(1) + ' min</span>' +
+            '<small>' + state.detourScore.exposureMin.toFixed(1) + ' min smoke · ' + (detourBetter ? 'Avoids cone' : 'Enters cone') + '</small>' +
+          '</div>',
+      },
+      {
+        kind: 'route',
+        anchorPx: map.latLngToContainerPoint(shoAnchorLL),
+        preferDx: -1,
+        preferDy: 1,
+        estW: isMobile ? 116 : 154,
+        estH: isMobile ? 40 : 52,
+        leaderColor: detourBetter ? 'rgba(239, 68, 68, 0.85)' : 'rgba(34, 197, 94, 0.85)',
+        html:
+          '<div class="map-route-card ' + (detourBetter ? 'is-short' : 'is-detour') + '">' +
+            '<strong>' + (detourBetter ? 'Shortest route' : 'Shortest (cleaner)') + '</strong>' +
+            '<span>' + SNAP.routes.shortest.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.shortest.durationMin.toFixed(1) + ' min</span>' +
+            '<small>' + state.shortScore.exposureMin.toFixed(1) + ' min smoke · ' + (detourBetter ? 'Through smoke' : 'Cleaner path') + '</small>' +
+          '</div>',
+      },
+    ];
+
+    const maxLen = isNarrowDesktop ? 13 : 17;
+    state.affectedReceptors.forEach((r, idx) => {
+      const urgent = r.etaMin <= 30;
+      const html = isMobile
+        ? '<div class="map-site-badge' + (urgent ? ' is-urgent' : '') + '">' + (idx + 1) + '</div>'
+        : '<div class="map-site-pill' + (isNarrowDesktop ? ' is-compact' : '') + (urgent ? ' is-urgent' : '') + '">' +
+            facilitySvg(r.type, isNarrowDesktop ? 9 : 10) +
+            '<span>' + escapeHtml(shortSiteName(r.name, maxLen)) + '</span>' +
+            '<span class="pill-dist">' + r.distKm.toFixed(1) + ' km</span>' +
+          '</div>';
+      items.push({
+        kind: 'site',
+        anchorPx: map.latLngToContainerPoint([r.lat, r.lon]),
+        estW: isMobile ? 20 : 128,
+        estH: isMobile ? 20 : 20,
+        leaderColor: urgent ? 'rgba(239, 68, 68, 0.72)' : 'rgba(245, 158, 11, 0.72)',
+        html,
+        tooltip: '<strong>#' + (idx + 1) + ' ' + escapeHtml(r.name) + '</strong> (' + r.type + ')<br>' + r.distKm.toFixed(2) + ' km · ETA ' + r.etaMin + ' min',
+      });
+    });
+
+    const extraDots = [
+      map.latLngToContainerPoint([SNAP.topCluster.centroidLat, SNAP.topCluster.centroidLon]),
+      map.latLngToContainerPoint(SNAP.routes.start),
+      map.latLngToContainerPoint(SNAP.routes.end),
+    ];
+
+    placeCollisionAwareLabels(map, state.detourLayers.callouts, items, safe, extraDots);
   }
 
   function renderLiveMapLayers() {
@@ -906,7 +1223,7 @@
         weight: isSel ? 2.6 : 1.8,
       });
       m.bindTooltip(
-        '<strong>' + escapeHtml(cl.regionName || shortClusterId(cl.id)) + '</strong><br>' +
+        '<strong>' + escapeHtml(formatClusterLabel(cl)) + '</strong><br>' +
         cl.count + ' VIIRS + ' + cl.modisCount + ' MODIS · ' + escapeHtml(cl.confidenceLabel || cl.confidence),
         { direction: 'top' }
       );
@@ -933,7 +1250,7 @@
         }).bindTooltip(escapeHtml(r.name) + ' (' + r.type + ', ETA ' + r.etaMin + ' min)').addTo(focus);
       }
       if (state.zoomedCluster) {
-        addStaggeredSitePills(focus, state.affectedReceptors);
+        addStaggeredSitePills(state.liveMap, focus, state.affectedReceptors);
       }
     }
   }
@@ -988,43 +1305,7 @@
     L.circleMarker(SNAP.routes.end, { radius: 6, color: '#ffffff', fillColor: '#22c55e', fillOpacity: 1, weight: 2 })
       .bindTooltip('Destination').addTo(routes);
 
-    // Floating route callout cards directly on the map (clear of all 7 site pills & edges)
-    const detCoords = SNAP.routes.detour.coords;
-    const shoCoords = SNAP.routes.shortest.coords;
-    const detAnchor = detCoords[Math.floor(detCoords.length * 0.62)] || routeMidpoint(detCoords);
-    const shoAnchor = shoCoords[Math.floor(shoCoords.length * 0.15)] || routeMidpoint(shoCoords);
-
-    L.marker(detAnchor, {
-      icon: L.divIcon({
-        className: 'map-callout-icon',
-        iconSize: null,
-        html:
-          '<div class="map-route-card ' + (detourBetter ? 'is-detour' : 'is-short') + '">' +
-            '<strong>' + (detourBetter ? 'Clean detour' : 'Northern detour') + '</strong>' +
-            '<span>' + SNAP.routes.detour.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.detour.durationMin.toFixed(1) + ' min</span>' +
-            '<small>' + state.detourScore.exposureMin.toFixed(1) + ' min smoke · ' + (detourBetter ? 'Avoids cone' : 'Enters cone') + '</small>' +
-          '</div>',
-        iconAnchor: [-14, 42],
-      }),
-      interactive: false,
-    }).addTo(callouts);
-
-    L.marker(shoAnchor, {
-      icon: L.divIcon({
-        className: 'map-callout-icon',
-        iconSize: null,
-        html:
-          '<div class="map-route-card ' + (detourBetter ? 'is-short' : 'is-detour') + '">' +
-            '<strong>' + (detourBetter ? 'Shortest route' : 'Shortest (cleaner)') + '</strong>' +
-            '<span>' + SNAP.routes.shortest.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.shortest.durationMin.toFixed(1) + ' min</span>' +
-            '<small>' + state.shortScore.exposureMin.toFixed(1) + ' min smoke · ' + (detourBetter ? 'Through smoke' : 'Cleaner path') + '</small>' +
-          '</div>',
-        iconAnchor: [136, -12],
-      }),
-      interactive: false,
-    }).addTo(callouts);
-
-    // Affected site markers + staggered labels
+    // Affected site markers
     const affectedIds = new Set(state.affectedReceptors.map((r) => r.id));
     for (const p of SNAP.places) {
       if (affectedIds.has(p.id)) {
@@ -1046,7 +1327,6 @@
         }).addTo(receptors);
       }
     }
-    addStaggeredSitePills(callouts, state.affectedReceptors);
 
     // Origin cluster glow
     L.circleMarker([SNAP.topCluster.centroidLat, SNAP.topCluster.centroidLon], {
@@ -1064,6 +1344,8 @@
       fillOpacity: 1,
       weight: 2.2,
     }).bindTooltip('Dhanbad C-1 centroid: ' + escapeHtml(SNAP.topCluster.regionName || SNAP.topCluster.id)).addTo(origin);
+
+    layoutDetourCallouts();
   }
 
   function fitDetourBounds() {
@@ -1203,16 +1485,27 @@
     const ok = [];
     const kept = [];
 
-    // 1. Open-Meteo Wind
+    const cl = state.selectedCluster;
+    const targetLat = Number.isFinite(cl.centroidLat) ? cl.centroidLat : SNAP.topCluster.centroidLat;
+    const targetLon = Number.isFinite(cl.centroidLon) ? cl.centroidLon : SNAP.topCluster.centroidLon;
+    const latParam = targetLat.toFixed(4);
+    const lonParam = targetLon.toFixed(4);
+    const clusterLabel = formatClusterLabel(cl);
+
+    // 1. Open-Meteo Wind (uses selected cluster coordinates + live gusts)
     try {
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=23.7562&longitude=86.4060&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Asia%2FKolkata');
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + latParam + '&longitude=' + lonParam + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Asia%2FKolkata');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
-      if (j.current && Number.isFinite(j.current.wind_direction_10m)) {
-        state.windFromDeg = j.current.wind_direction_10m;
-        state.windSpeedKmh = j.current.wind_speed_10m;
-        state.windTime = j.current.time + ' IST';
+      const liveWind = PE.extractLiveWind(j.current);
+      if (liveWind) {
+        state.windFromDeg = liveWind.fromDeg;
+        state.windSpeedKmh = liveWind.speedKmh;
+        state.windGustsKmh = liveWind.gustsKmh;
+        state.windGustsStatus = liveWind.gustsStatus;
+        state.windTime = liveWind.time || state.windTime;
         state.windStatus = 'LIVE';
+        state.windClusterId = cl.id;
         $('wind-dir-slider').value = String(Math.round(state.windFromDeg));
         ok.push('Wind');
       }
@@ -1220,20 +1513,23 @@
       kept.push('Wind');
     }
 
-    // 2. Open-Meteo Model AQI
+    // 2. Open-Meteo Model AQI (uses selected cluster coordinates)
     try {
-      const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=23.7562&longitude=86.4060&current=pm10,pm2_5,us_aqi,sulphur_dioxide,carbon_monoxide&timezone=Asia%2FKolkata');
+      const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + latParam + '&longitude=' + lonParam + '&current=pm10,pm2_5,us_aqi,sulphur_dioxide,carbon_monoxide&timezone=Asia%2FKolkata');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       if (j.current && j.current.us_aqi !== undefined) {
         state.modelAqi = {
           ...state.modelAqi,
+          lat: targetLat,
+          lon: targetLon,
           time: j.current.time + ' IST',
           usAqi: j.current.us_aqi,
           pm25: j.current.pm2_5,
           pm10: j.current.pm10,
         };
         state.modelAqiStatus = 'LIVE';
+        state.modelAqiClusterId = cl.id;
         ok.push('Model AQI');
       }
     } catch (_) {
@@ -1246,7 +1542,7 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       const arr = Array.isArray(j.data) ? j.data : [];
-      const pick = PE.selectNearestCpcbStation(arr, 23.7562, 86.4060, 25, j.meta);
+      const pick = PE.selectNearestCpcbStation(arr, targetLat, targetLon, 25, j.meta);
       if (pick.station) {
         state.cpcbNearest = { ...pick.station, distFromDhanbadRefKm: pick.distKm };
         state.cpcbNearestStale = pick.nearestStale;
@@ -1254,8 +1550,16 @@
         state.cpcbTruncated = pick.truncated;
         state.cpcbWarning = pick.warning;
         state.cpcbStatus = 'LIVE';
+        state.cpcbClusterId = cl.id;
         ok.push('CPCB proxy' + (pick.isDistant ? ' (' + pick.distKm.toFixed(0) + ' km!)' : ''));
       } else {
+        state.cpcbNearest = null;
+        state.cpcbNearestStale = pick.nearestStale;
+        state.cpcbIsDistant = false;
+        state.cpcbTruncated = pick.truncated;
+        state.cpcbWarning = pick.warning || 'No valid CPCB station available';
+        state.cpcbStatus = 'CACHED';
+        state.cpcbClusterId = cl.id;
         kept.push('CPCB proxy');
       }
     } catch (_) {
@@ -1277,7 +1581,7 @@
     renderDetourMapLayers();
 
     if (ok.length > 0) {
-      showToast('PARTIAL LIVE (' + state.liveSourcesCount + '/' + TOTAL_SOURCES + '): updated ' + ok.join(', ') + '. Rest remain cached/model/estimate/blocked.');
+      showToast('PARTIAL LIVE (' + state.liveSourcesCount + '/' + TOTAL_SOURCES + ') for ' + clusterLabel + ': updated ' + ok.join(', ') + '. Rest remain cached/model/estimate/blocked.');
     } else if (state.liveSourcesCount > 0) {
       showToast('Refresh failed — keeping earlier session live data (' + state.liveSourcesCount + '/' + TOTAL_SOURCES + ' live); other sources cached/blocked.');
     } else {
@@ -1372,11 +1676,21 @@
     renderDetourMapLayers();
   });
 
+  const liveExpList = $('live-receptor-list');
+  if (liveExpList) liveExpList.addEventListener('scroll', updateExposureScrollCue);
+
   $('btn-reset-wind').addEventListener('click', () => {
     state.windFromDeg = SNAP.wind.fromDeg;
     state.windSpeedKmh = SNAP.wind.speedKmh;
+    state.windGustsKmh = Number.isFinite(SNAP.wind.gustsKmh) ? SNAP.wind.gustsKmh : null;
+    state.windGustsStatus = Number.isFinite(SNAP.wind.gustsKmh) ? 'CACHED' : 'UNAVAILABLE';
+    state.windStatus = 'CACHED';
+    state.windTime = SNAP.wind.time;
     $('wind-dir-slider').value = String(SNAP.wind.fromDeg);
+    state.liveSourcesCount = [state.windStatus, state.modelAqiStatus, state.cpcbStatus]
+      .filter((st) => st === 'LIVE').length;
     recomputeGeometry();
+    renderTopBar();
     renderLivePanels();
     renderDetourPanels();
     renderBrief();
@@ -1400,9 +1714,11 @@
   $('btn-voice-play').addEventListener('click', () => {
     const lang = $('voice-lang').value;
     const text = buildVoiceTranscript(lang);
+    const statusEl = $('voice-status');
     $('voice-transcript').textContent = text;
     if (!('speechSynthesis' in window)) {
-      $('voice-status').textContent = 'Browser speechSynthesis unavailable — transcript shown above.';
+      statusEl.classList.add('is-warn');
+      statusEl.textContent = 'Browser speechSynthesis unavailable — transcript shown above.';
       return;
     }
     window.speechSynthesis.cancel();
@@ -1410,14 +1726,35 @@
     u.lang = lang;
     u.rate = 0.94;
     const voices = state.cachedVoices.length ? state.cachedVoices : window.speechSynthesis.getVoices();
-    const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
-    if (match) u.voice = match;
-    u.onend = () => { $('voice-status').textContent = 'Finished playback (' + lang + ').'; };
-    u.onerror = () => { $('voice-status').textContent = 'Voice unavailable on this OS for ' + lang + ' — transcript shown above.'; };
+    const langLower = lang.toLowerCase();
+    const prefix = langLower.slice(0, 2);
+    const match =
+      voices.find((v) => v.lang && v.lang.toLowerCase() === langLower) ||
+      voices.find((v) => v.lang && (v.lang.toLowerCase().startsWith(prefix + '-') || v.lang.toLowerCase() === prefix));
+    const fallbackVoice = voices.find((v) => v.default) || voices[0] || null;
+
+    if (match) {
+      u.voice = match;
+      statusEl.classList.remove('is-warn');
+      statusEl.textContent = 'Speaking with ' + match.name + ' (' + match.lang + ').';
+      u.onend = () => {
+        statusEl.classList.remove('is-warn');
+        statusEl.textContent = 'Finished playback with ' + match.name + ' (' + match.lang + ').';
+      };
+    } else {
+      const fbLabel = fallbackVoice ? fallbackVoice.name + ' (' + fallbackVoice.lang + ')' : 'browser default voice';
+      statusEl.classList.add('is-warn');
+      statusEl.textContent = 'No ' + lang + ' voice installed — using fallback ' + fbLabel + '. Read transcript above.';
+      u.onend = () => {
+        statusEl.classList.add('is-warn');
+        statusEl.textContent = 'Fallback playback ended (' + (fallbackVoice ? fallbackVoice.lang : 'default') + ') — no ' + lang + ' voice installed on this device.';
+      };
+    }
+    u.onerror = () => {
+      statusEl.classList.add('is-warn');
+      statusEl.textContent = 'Voice unavailable on this OS for ' + lang + ' — transcript shown above.';
+    };
     window.speechSynthesis.speak(u);
-    $('voice-status').textContent = match
-      ? 'Speaking with ' + match.name + ' (' + lang + ').'
-      : 'Attempted ' + lang + ' using default voice (transcript shown above).';
   });
 
   $('btn-voice-stop').addEventListener('click', () => {

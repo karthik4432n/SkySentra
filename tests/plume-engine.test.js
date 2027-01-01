@@ -234,6 +234,82 @@ test('14. selectNearestCpcbStation picks closest valid over closer invalid and f
   assert.ok(farPick.warning.includes('partial list'));
 });
 
+test('15. formatClusterLabel formats readable labels without raw cluster-N strings', () => {
+  assert.equal(
+    PE.formatClusterLabel({ id: 'cluster-1', regionName: 'Dhanbad / Jharia Coalfield, Jharkhand', centroidLat: 23.7543, centroidLon: 86.3962 }),
+    'Dhanbad / Jharia Coalfield, Jharkhand'
+  );
+  assert.equal(
+    PE.formatClusterLabel({ id: 'cluster-10', centroidLat: 24.86118, centroidLon: 93.86671 }),
+    'Cluster #10 (24.86°N, 93.87°E)'
+  );
+  assert.ok(!PE.formatClusterLabel({ id: 'cluster-10' }).includes('cluster-10'));
+  assert.equal(PE.formatClusterLabel({ id: 'cluster-10' }), 'Cluster #10');
+});
+
+test('16. isDefaultWindBaseline checks isTop, direction wrap-around, and wind speed', () => {
+  assert.equal(PE.isDefaultWindBaseline(true, 330, 6.5, 330, 6.5), true);
+  assert.equal(PE.isDefaultWindBaseline(true, 330.4, 6.52, 330, 6.5), true);
+  assert.equal(PE.isDefaultWindBaseline(true, 330, 9.2, 330, 6.5), false); // speed changed!
+  assert.equal(PE.isDefaultWindBaseline(true, 332, 6.5, 330, 6.5), false); // direction changed!
+  assert.equal(PE.isDefaultWindBaseline(false, 330, 6.5, 330, 6.5), false); // non-top cluster
+  assert.equal(PE.isDefaultWindBaseline(true, 359.6, 6.5, 0, 6.5), true); // wrap-around
+});
+
+test('17. extractLiveWind captures live gusts and flags missing gusts unavailable', () => {
+  const withGust = PE.extractLiveWind({
+    wind_direction_10m: 120,
+    wind_speed_10m: 8.4,
+    wind_gusts_10m: 19.6,
+    time: '2027-01-01T14:00',
+  });
+  assert.deepEqual(withGust, {
+    fromDeg: 120,
+    speedKmh: 8.4,
+    gustsKmh: 19.6,
+    gustsStatus: 'LIVE',
+    time: '2027-01-01T14:00 IST',
+  });
+
+  const missingGust = PE.extractLiveWind({
+    wind_direction_10m: 120,
+    wind_speed_10m: 8.4,
+    wind_gusts_10m: null,
+    time: '2027-01-01T14:00',
+  });
+  assert.equal(missingGust.gustsKmh, null);
+  assert.equal(missingGust.gustsStatus, 'UNAVAILABLE');
+  assert.equal(PE.extractLiveWind({ wind_speed_10m: 5 }), null);
+});
+
+test('18. localizeCompass and localizeEtaText remove English unit/compass tokens in Tamil', () => {
+  const taDir = PE.localizeCompass('SSE', 'ta-IN');
+  const taEta = PE.localizeEtaText(17, 'ta-IN');
+  const taSoon = PE.localizeEtaText(null, 'ta-IN');
+  assert.ok(!taDir.includes('SSE') && taDir.length > 0);
+  assert.ok(!taEta.includes('min') && taEta.includes('17'));
+  assert.ok(!taSoon.includes('soon') && taSoon.length > 0);
+  assert.equal(PE.localizeCompass('SSE', 'en-IN'), 'SSE');
+  assert.equal(PE.localizeEtaText(17, 'en-IN'), '17 min');
+  assert.ok(!PE.localizeEtaText(17, 'hi-IN').includes('min'));
+  assert.ok(!PE.localizeEtaText(17, 'te-IN').includes('min'));
+});
+
+test('19. refreshLive uses selected cluster coordinates and propagates !pick.station warning', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const appSrc = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const start = appSrc.indexOf('async function refreshLive()');
+  assert.ok(start > -1, 'refreshLive() not found');
+  const refreshBody = appSrc.slice(start, appSrc.indexOf('// Event wiring', start));
+  assert.ok(!refreshBody.includes('23.7562'), 'refreshLive must not hardcode Dhanbad latitude');
+  assert.ok(!refreshBody.includes('86.4060'), 'refreshLive must not hardcode Dhanbad longitude');
+  assert.ok(refreshBody.includes('targetLat') && refreshBody.includes('targetLon'));
+  assert.ok(refreshBody.includes('PE.extractLiveWind('));
+  assert.ok(refreshBody.includes('pick.warning'));
+  assert.ok(!appSrc.includes("'Cluster ' + cl.id"));
+});
+
 console.log('');
 console.log(`Summary: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

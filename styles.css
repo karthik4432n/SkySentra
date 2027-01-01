@@ -531,6 +531,7 @@ button, input, select { font: inherit; color: inherit; }
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
 }
 .aqi-foot { font-size: 10.4px; color: #d1d5db; line-height: 1.3; }
+.aqi-explain { font-size: 9.7px; color: var(--muted); line-height: 1.25; margin-top: -2px; }
 .aqi-model-line { font-size: 10px; color: var(--subtle); }
 
 /* Confidence card */
@@ -702,6 +703,17 @@ button, input, select { font: inherit; color: inherit; }
   text-overflow: ellipsis;
 }
 .sel-coords { font-size: 10.5px; color: var(--subtle); margin-top: -5px; font-variant-numeric: tabular-nums; }
+.pilot-note {
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid var(--border);
+  font-size: 9.6px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.pilot-note strong { color: #e5e7eb; }
+.pilot-note[hidden] { display: none; }
 
 .mini-stats-3 {
   display: grid;
@@ -750,6 +762,43 @@ button, input, select { font: inherit; color: inherit; }
   gap: 6px;
 }
 
+.exp-scroll-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.exp-scroll-wrap.has-more::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: linear-gradient(180deg, rgba(17, 20, 26, 0) 0%, rgba(17, 20, 26, 0.94) 100%);
+  pointer-events: none;
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+}
+.exp-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(17, 20, 26, 0.92);
+  border: 1px solid var(--smoke-border);
+  color: #fde68a;
+  font-size: 9.4px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.exp-scroll-hint[hidden] { display: none; }
+
 .exp-list {
   list-style: none;
   margin: 0;
@@ -782,6 +831,23 @@ button, input, select { font: inherit; color: inherit; }
   color: #e5e7eb;
   flex-shrink: 0;
 }
+.exp-idx {
+  display: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.2px;
+  font-weight: 800;
+  color: #fef3c7;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.exp-idx.is-urgent { color: #fee2e2; background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.65); }
 .exp-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .exp-name { font-size: 11.4px; font-weight: 700; color: #f3f4f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .exp-meta { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1019,6 +1085,25 @@ button, input, select { font: inherit; color: inherit; }
 }
 .map-site-pill.is-urgent { border-color: rgba(239, 68, 68, 0.72); }
 .map-site-pill .pill-dist { color: #fde68a; font-variant-numeric: tabular-nums; }
+.map-site-pill.is-compact { padding: 2px 5px; font-size: 8.6px; gap: 3px; }
+.map-site-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(15, 18, 24, 0.94);
+  border: 1.5px solid rgba(245, 158, 11, 0.85);
+  color: #fef3c7;
+  font-size: 9.2px;
+  font-weight: 800;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.6);
+}
+.map-site-badge.is-urgent { border-color: rgba(239, 68, 68, 0.95); color: #fee2e2; }
 
 /* ============================================================
    BOTTOM-CENTER FLOATING 3-TAB PILL
@@ -1109,6 +1194,10 @@ button, input, select { font: inherit; color: inherit; }
 .brief-kicker { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fde68a; }
 .brief-head h1 { margin: 3px 0; font-size: 24px; font-weight: 800; letter-spacing: -0.028em; line-height: 1.15; }
 .brief-meta { margin: 0; font-size: 12.2px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.brief-testbed-note { margin: 4px 0 0; font-size: 10.6px; color: #fde68a; line-height: 1.3; }
+.brief-testbed-note[hidden] { display: none; }
+.voice-arch-note { display: block; margin-top: 4px; font-size: 9.6px; color: var(--subtle); line-height: 1.35; }
+#voice-status.is-warn { color: #fde68a; font-weight: 600; }
 .brief-head-actions { display: flex; align-items: center; gap: 8px; }
 
 /* 3 Big KPI cards */
@@ -1461,6 +1550,7 @@ button, input, select { font: inherit; color: inherit; }
 
   .exp-list { max-height: none; }
   #screen-detour .exp-list { max-height: none; }
+  .exp-idx { display: inline-flex; }
   .sel-id { font-size: 20px; }
   .wind-speed { font-size: 18px; }
   .aqi-score { font-size: 24px; }
@@ -1501,7 +1591,8 @@ button, input, select { font: inherit; color: inherit; }
   }
   .no-print, #screen-live, #screen-detour, .sources-drawer, .drawer-backdrop { display: none !important; }
   #screen-brief { display: block !important; }
-  .print-expand { display: flex !important; }
+  .print-expand { display: flex !important; flex-direction: column !important; }
+  .brief-site-detail.print-expand,
   .brief-limits-panel.print-expand,
   .voice-transcript.print-expand { display: block !important; }
   .brief-scroll { padding: 0 !important; }
