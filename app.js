@@ -359,7 +359,7 @@
         '<span class="exp-icon">' + facilitySvg(r.type, 13) + '</span>' +
         '<div class="exp-body">' +
           '<span class="exp-name" title="' + escapeHtml(r.name) + '">' + escapeHtml(r.name) + '</span>' +
-          '<span class="exp-meta">' + r.distKm.toFixed(2) + ' km · ETA ' + r.etaMin + ' min · ' + escapeHtml(r.type) + '</span>' +
+          '<span class="exp-meta">' + r.distKm.toFixed(2) + ' km · <span class="eta-num' + (urgent ? ' is-urgent' : '') + '">ETA ' + r.etaMin + ' min</span> · ' + escapeHtml(r.type) + '</span>' +
         '</div>' +
         '<span class="exp-dot ' + (urgent ? 'is-high' : 'is-med') + '" title="' + (urgent ? 'ETA <= 30 min' : 'ETA > 30 min') + '"></span>';
       ulEl.appendChild(li);
@@ -1382,7 +1382,7 @@
         const startLL = map.containerPointToLatLng(L.point(it.anchorPx.x, it.anchorPx.y));
         const endLL = map.containerPointToLatLng(L.point(near.x, near.y));
         L.polyline([startLL, endLL], {
-          color: it.leaderColor || 'rgba(245, 158, 11, 0.72)',
+          color: it.leaderColor || 'rgba(156, 163, 175, 0.72)',
           weight: 1.15,
           dashArray: '3 3',
           interactive: false,
@@ -1424,7 +1424,7 @@
         html,
         estW: isMobile ? 20 : 140,
         estH: isMobile ? 20 : 22,
-        leaderColor: urgent ? 'rgba(239, 68, 68, 0.72)' : 'rgba(245, 158, 11, 0.72)',
+        leaderColor: urgent ? 'rgba(239, 68, 68, 0.72)' : 'rgba(156, 163, 175, 0.72)',
         tooltip: '<strong>#' + (idx + 1) + ' ' + escapeHtml(r.name) + '</strong> (' + r.type + ')<br>' + r.distKm.toFixed(2) + ' km · ETA ' + r.etaMin + ' min',
       };
     });
@@ -1498,7 +1498,7 @@
         anchorPx: map.latLngToContainerPoint([r.lat, r.lon]),
         estW: isMobile ? 20 : 128,
         estH: isMobile ? 20 : 20,
-        leaderColor: urgent ? 'rgba(239, 68, 68, 0.72)' : 'rgba(245, 158, 11, 0.72)',
+        leaderColor: urgent ? 'rgba(239, 68, 68, 0.72)' : 'rgba(156, 163, 175, 0.72)',
         html,
         tooltip: '<strong>#' + (idx + 1) + ' ' + escapeHtml(r.name) + '</strong> (' + r.type + ')<br>' + r.distKm.toFixed(2) + ' km · ETA ' + r.etaMin + ' min',
       });
@@ -1562,7 +1562,7 @@
         }).addTo(dualMarkers);
         L.circleMarker([cl.centroidLat, cl.centroidLon], {
           radius: 15,
-          color: '#f59e0b',
+          color: '#c9a26b',
           fillColor: '#ef4444',
           fillOpacity: 0.22,
           weight: 1.2,
@@ -1572,7 +1572,7 @@
       }
       const m = L.circleMarker([cl.centroidLat, cl.centroidLon], {
         radius: isSel ? 7.5 : Math.min(7, 4.2 + Math.log2(cl.count + 1)),
-        color: '#f59e0b',
+        color: '#c9a26b',
         fillColor: '#ef4444',
         fillOpacity: 0.95,
         weight: isSel ? 2.6 : 1.8,
@@ -1586,19 +1586,19 @@
       m.addTo(dualMarkers);
     }
 
-    // Smoke cone polygon (real city-scale 13.0 km!)
+    // Smoke cone polygon (muted sand-amber, legible without neon glare)
     L.polygon(state.liveCone.polygon, {
-      color: '#f59e0b',
-      weight: 2,
-      fillColor: '#f59e0b',
-      fillOpacity: 0.24,
+      color: '#c9a26b',
+      weight: 1.8,
+      fillColor: '#c9a26b',
+      fillOpacity: 0.22,
     }).addTo(focus);
 
     if (isTopClusterSelected()) {
       for (const r of state.affectedReceptors) {
         L.circleMarker([r.lat, r.lon], {
           radius: 4.5,
-          color: r.etaMin <= 30 ? '#ef4444' : '#f59e0b',
+          color: r.etaMin <= 30 ? '#ef4444' : '#c9a26b',
           fillColor: '#ffffff',
           fillOpacity: 0.95,
           weight: 2,
@@ -1631,13 +1631,13 @@
     const city = activeCity();
     const detourBetter = state.detourScore.exposureMin < state.shortScore.exposureMin;
 
-    // Smoke cone (city scale, aligned with active city routes)
+    // Smoke cone (city scale, muted sand-amber aligned with active city routes)
     L.polygon(state.refCone.polygon, {
-      color: '#f59e0b',
-      weight: 2,
+      color: '#c9a26b',
+      weight: 1.8,
       dashArray: '6 4',
-      fillColor: '#f59e0b',
-      fillOpacity: 0.24,
+      fillColor: '#c9a26b',
+      fillOpacity: 0.22,
     }).addTo(cone);
 
     // Detour polyline
@@ -1669,7 +1669,7 @@
         const rec = state.affectedReceptors.find((r) => r.id === p.id);
         L.circleMarker([p.lat, p.lon], {
           radius: 5,
-          color: rec && rec.etaMin <= 30 ? '#ef4444' : '#f59e0b',
+          color: rec && rec.etaMin <= 30 ? '#ef4444' : '#c9a26b',
           fillColor: '#ffffff',
           fillOpacity: 1,
           weight: 2.2,
@@ -1696,7 +1696,7 @@
     }).addTo(origin);
     L.circleMarker([city.cluster.centroidLat, city.cluster.centroidLon], {
       radius: 7,
-      color: '#f59e0b',
+      color: '#c9a26b',
       fillColor: '#ef4444',
       fillOpacity: 1,
       weight: 2.2,
@@ -1788,7 +1788,7 @@
       for (const d of state.allFireDots) { ctx.beginPath(); ctx.arc(toX(d[1]), toY(d[0]), 2.0, 0, Math.PI * 2); ctx.fill(); }
     }
     for (const cl of state.clusters.filter((c) => c.dualConfirmed)) {
-      ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8;
+      ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#c9a26b'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(toX(cl.centroidLon), toY(cl.centroidLat), 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
   }
@@ -1815,7 +1815,7 @@
     ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, w, h);
     const toX = (lon) => ((lon - minLon) / (maxLon - minLon)) * (w - 60) + 30;
     const toY = (lat) => h - (((lat - minLat) / (maxLat - minLat)) * (h - 100) + 50);
-    ctx.fillStyle = 'rgba(245,158,11,0.25)'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(201,162,107,0.22)'; ctx.strokeStyle = '#c9a26b'; ctx.lineWidth = 1.8;
     ctx.beginPath();
     state.refCone.polygon.forEach((p, i) => i ? ctx.lineTo(toX(p[1]), toY(p[0])) : ctx.moveTo(toX(p[1]), toY(p[0])));
     ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1900,8 +1900,9 @@
   async function refreshLive() {
     const btn = $('btn-refresh-live');
     btn.disabled = true;
-    const span = btn.querySelector('span');
-    if (span) span.textContent = 'Refreshing…';
+    btn.classList.add('is-busy');
+    btn.setAttribute('aria-label', 'Refreshing live data');
+    btn.title = 'Refreshing live data…';
     const ok = [];
     const kept = [];
 
@@ -2009,7 +2010,55 @@
     }
 
     btn.disabled = false;
-    if (span) span.textContent = 'Refresh';
+    btn.classList.remove('is-busy');
+    btn.setAttribute('aria-label', 'Refresh live data');
+    btn.title = 'Refresh live data';
+  }
+
+  // Clock icon popover toggle (keeps popover inside viewport on desktop & mobile)
+  function closeTimePopover() {
+    const btn = $('btn-time-toggle');
+    const pop = $('time-popover');
+    if (!btn || !pop || pop.hidden) return;
+    pop.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function clampTimePopover() {
+    const pop = $('time-popover');
+    if (!pop || pop.hidden) return;
+    pop.style.transform = '';
+    if (window.innerWidth <= 980) {
+      const btn = $('btn-time-toggle');
+      if (btn) {
+        const bRect = btn.getBoundingClientRect();
+        pop.style.top = Math.round(bRect.bottom + 8) + 'px';
+      }
+      return;
+    }
+    const r = pop.getBoundingClientRect();
+    const pad = 10;
+    let dx = 0;
+    if (r.left < pad) dx = pad - r.left;
+    else if (r.right > window.innerWidth - pad) dx = (window.innerWidth - pad) - r.right;
+    if (dx !== 0) pop.style.transform = 'translateX(' + Math.round(dx) + 'px)';
+  }
+
+  const timeToggleBtn = $('btn-time-toggle');
+  if (timeToggleBtn) {
+    timeToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pop = $('time-popover');
+      const nextOpen = pop.hidden;
+      pop.hidden = !nextOpen;
+      timeToggleBtn.setAttribute('aria-expanded', String(nextOpen));
+      if (nextOpen) clampTimePopover();
+    });
+    document.addEventListener('click', (e) => {
+      const wrap = timeToggleBtn.closest('.time-chip-wrap');
+      if (wrap && !wrap.contains(e.target)) closeTimePopover();
+    });
+    window.addEventListener('resize', clampTimePopover);
   }
 
   // Event wiring
@@ -2105,7 +2154,10 @@
   $('btn-close-sources').addEventListener('click', closeSourcesDrawer);
   $('sources-backdrop').addEventListener('click', closeSourcesDrawer);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('sources-drawer').hidden) closeSourcesDrawer();
+    if (e.key === 'Escape') {
+      if (!$('sources-drawer').hidden) closeSourcesDrawer();
+      closeTimePopover();
+    }
   });
 
   $('wind-dir-slider').addEventListener('input', (e) => {
