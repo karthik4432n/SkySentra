@@ -91,8 +91,9 @@ No install or build step is required.
 
 ## Voice Alert Architecture
 
-- **Current prototype (zero-key fallback):** Uses the browser's built-in **Web Speech API** (`speechSynthesis`). If the device lacks a voice for the chosen regional language (`hi-IN`, `ta-IN`, `te-IN`), the UI warns honestly before/during playback and shows the localized transcript instead of claiming native-language audio finished.
-- **Phase 2 / production plan:** Server-side **ElevenLabs TTS** integration for natural regional-language alerts (Hindi, Tamil, Telugu) — no live ElevenLabs calls or API keys are included in this static prototype.
+- **Pre-recorded neural clips (default Dhanbad cone, zero key):** Four natural regional-language MP3 clips generated with free **Edge Neural TTS** (`en-IN-NeerjaNeural`, `hi-IN-SwaraNeural`, `ta-IN-PallaviNeural`, `te-IN-ShrutiNeural`) saved locally under `assets/voice/`.
+- **Browser fallback (custom wind/cities):** Falls back to the browser's built-in **Web Speech API** (`speechSynthesis`) when viewing another city, a non-default cluster, or an adjusted wind angle/speed. If a device lacks a voice for the chosen regional language, the UI warns honestly and shows the localized transcript.
+- **Phase 2 / production plan:** Server-side **ElevenLabs TTS** integration for dynamic real-time regional-language alerts — no live ElevenLabs calls or API keys are included in this static prototype.
 
 ## Honest Limits
 

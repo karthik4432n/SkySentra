@@ -2117,17 +2117,21 @@
     window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceCache);
   }
 
-  $('btn-voice-play').addEventListener('click', () => {
-    const lang = $('voice-lang').value;
-    const text = buildVoiceTranscript(lang);
-    const statusEl = $('voice-status');
-    $('voice-transcript').textContent = text;
+  function stopAllVoicePlayback() {
+    const audioEl = $('voice-audio');
+    if (audioEl) {
+      audioEl.pause();
+      try { audioEl.currentTime = 0; } catch (_) {}
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  function playBrowserSpeechFallback(lang, text, statusEl, reasonPrefix) {
     if (!('speechSynthesis' in window)) {
       statusEl.classList.add('is-warn');
-      statusEl.textContent = 'Browser speechSynthesis unavailable — transcript shown above.';
+      statusEl.textContent = (reasonPrefix ? reasonPrefix + ' ' : '') + 'Browser speechSynthesis unavailable — transcript shown above.';
       return;
     }
-    window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     u.rate = 0.94;
@@ -2142,15 +2146,15 @@
     if (match) {
       u.voice = match;
       statusEl.classList.remove('is-warn');
-      statusEl.textContent = 'Speaking with ' + match.name + ' (' + match.lang + ').';
+      statusEl.textContent = (reasonPrefix ? reasonPrefix + ' ' : '') + 'Browser fallback speaking with ' + match.name + ' (' + match.lang + ').';
       u.onend = () => {
         statusEl.classList.remove('is-warn');
-        statusEl.textContent = 'Finished playback with ' + match.name + ' (' + match.lang + ').';
+        statusEl.textContent = 'Finished browser fallback playback (' + match.lang + ').';
       };
     } else {
       const fbLabel = fallbackVoice ? fallbackVoice.name + ' (' + fallbackVoice.lang + ')' : 'browser default voice';
       statusEl.classList.add('is-warn');
-      statusEl.textContent = 'No ' + lang + ' voice installed — using fallback ' + fbLabel + '. Read transcript above.';
+      statusEl.textContent = (reasonPrefix ? reasonPrefix + ' ' : '') + 'No ' + lang + ' voice installed — using fallback ' + fbLabel + '. Read transcript above.';
       u.onend = () => {
         statusEl.classList.add('is-warn');
         statusEl.textContent = 'Fallback playback ended (' + (fallbackVoice ? fallbackVoice.lang : 'default') + ') — no ' + lang + ' voice installed on this device.';
@@ -2161,11 +2165,52 @@
       statusEl.textContent = 'Voice unavailable on this OS for ' + lang + ' — transcript shown above.';
     };
     window.speechSynthesis.speak(u);
+  }
+
+  $('btn-voice-play').addEventListener('click', () => {
+    const lang = $('voice-lang').value;
+    const text = buildVoiceTranscript(lang);
+    const statusEl = $('voice-status');
+    const audioEl = $('voice-audio');
+    $('voice-transcript').textContent = text;
+    stopAllVoicePlayback();
+
+    const city = activeCity();
+    const isTop = isTopClusterSelected();
+    const isDefaultWind = PE.isDefaultWindBaseline(isTop, state.windFromDeg, state.windSpeedKmh, city.wind.fromDeg, city.wind.speedKmh);
+    const clipPath = PE.resolveVoiceClipPath(state.cityKey, isDefaultWind, lang);
+
+    if (clipPath && audioEl) {
+      statusEl.classList.remove('is-warn');
+      statusEl.textContent = 'Playing pre-recorded neural clip (' + lang + ' · Edge Neural TTS — Dhanbad default cone).';
+      audioEl.src = clipPath;
+      audioEl.onended = () => {
+        statusEl.classList.remove('is-warn');
+        statusEl.textContent = 'Finished neural clip (' + lang + ' · Dhanbad default cone).';
+      };
+      audioEl.onerror = () => {
+        playBrowserSpeechFallback(lang, text, statusEl, 'Neural clip unavailable;');
+      };
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          playBrowserSpeechFallback(lang, text, statusEl, 'Audio playback blocked;');
+        });
+      }
+      return;
+    }
+
+    const customNote = state.cityKey !== 'dhanbad'
+      ? 'Custom city (' + city.shortName + '):'
+      : 'Custom wind/cluster:';
+    playBrowserSpeechFallback(lang, text, statusEl, customNote);
   });
 
   $('btn-voice-stop').addEventListener('click', () => {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    $('voice-status').textContent = 'Playback stopped.';
+    stopAllVoicePlayback();
+    const statusEl = $('voice-status');
+    statusEl.classList.remove('is-warn');
+    statusEl.textContent = 'Playback stopped.';
   });
 
   $('btn-print-brief').addEventListener('click', () => window.print());

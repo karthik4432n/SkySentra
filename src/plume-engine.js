@@ -743,6 +743,22 @@
     return 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
   }
 
+  const DHANBAD_VOICE_CLIPS = {
+    'en-IN': 'assets/voice/dhanbad-en.mp3',
+    'hi-IN': 'assets/voice/dhanbad-hi.mp3',
+    'ta-IN': 'assets/voice/dhanbad-ta.mp3',
+    'te-IN': 'assets/voice/dhanbad-te.mp3',
+  };
+
+  /**
+   * Return the pre-recorded neural MP3 path ONLY when viewing the default Dhanbad baseline cone.
+   * For other cities, non-default clusters, or adjusted wind angles/speeds, return null so browser speechSynthesis is used honestly.
+   */
+  function resolveVoiceClipPath(cityKey, isDefaultBaseline, lang) {
+    if (cityKey !== 'dhanbad' || !isDefaultBaseline) return null;
+    return DHANBAD_VOICE_CLIPS[lang] || null;
+  }
+
   return {
     parseCsv,
     haversineKm,
@@ -768,5 +784,6 @@
     resolveDisplayedWind,
     computePerpendicularDetourWaypoints,
     buildWhatsAppShareUrl,
+    resolveVoiceClipPath,
   };
 });

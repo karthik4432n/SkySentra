@@ -552,8 +552,9 @@
                   <button type="button" class="btn-outline btn-sm" id="btn-toggle-transcript" aria-expanded="false" aria-controls="voice-transcript">Show transcript</button>
                 </div>
                 <div class="voice-transcript print-expand" id="voice-transcript" aria-live="polite" hidden></div>
-                <small class="muted-line no-print" id="voice-status">Browser speechSynthesis when available.</small>
-                <small class="voice-arch-note">Voice architecture: Browser Web Speech API is the zero-key fallback used today. Server-side ElevenLabs TTS for regional voices is planned for Phase 2 / production (no live API key or fake calls in this prototype).</small>
+                <audio id="voice-audio" preload="none"></audio>
+                <small class="muted-line no-print" id="voice-status">Pre-recorded neural voice clips ready for default Dhanbad cone; browser speech fallback used for custom wind/cities.</small>
+                <small class="voice-arch-note">Playing pre-recorded neural clip (Edge Neural TTS, free, zero key — Dhanbad default cone). Browser fallback used for custom wind/cities; ElevenLabs server TTS planned for Phase 2.</small>
               </section>
             </div>
           </div>
