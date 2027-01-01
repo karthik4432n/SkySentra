@@ -1457,6 +1457,23 @@ button, input, select { font: inherit; color: inherit; }
 .voice-transcript:not([hidden]) { animation: foldReveal 180ms var(--ease-out); }
 .voice-transcript[hidden] { display: none; }
 
+/* Collapsible 10-Day Backtest Proof */
+.brief-backtest-card { padding: 0; overflow: hidden; }
+.brief-bt-toggle { padding: 12px 14px; }
+.brief-bt-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.brief-bt-main strong { font-size: 14px; font-weight: 800; color: #f9fafb; }
+.brief-backtest-card .fold-body { padding: 10px 14px 12px; gap: 8px; }
+.bt-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: rgba(0, 0, 0, 0.28); }
+.bt-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 10.6px; font-variant-numeric: tabular-nums; }
+.bt-table th, .bt-table td { padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); text-align: left; vertical-align: top; }
+.bt-table th { font-size: 9.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: rgba(255, 255, 255, 0.03); white-space: nowrap; }
+.bt-table tr:last-child td { border-bottom: 0; }
+.bt-table td.is-nowrap { white-space: nowrap; }
+.bt-footnote { margin: 0; font-size: 10px; color: var(--subtle); line-height: 1.4; }
+.badge.is-verdict-match { background: var(--ok-bg); border-color: var(--ok-border); color: #bbf7d0; }
+.badge.is-verdict-partial { background: var(--smoke-bg); border-color: var(--smoke-border); color: #fde68a; }
+.badge.is-verdict-miss { background: var(--fire-bg); border-color: var(--fire-border); color: #fecaca; }
+
 .brief-footer-actions {
   display: flex;
   align-items: center;

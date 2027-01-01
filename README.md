@@ -31,10 +31,33 @@ SkySentra is a static web prototype (**India Overview · Deep Pilot: Dhanbad**) 
 
 - **India detections (strict boundary polygon):** `877` VIIRS NOAA-20 and `39` MODIS C6.1 hotspots grouped into `401` clusters (`14` dual-confirmed).
 - **Featured validation testbed (Dhanbad / Jharia Coalfield, Jharkhand):** Chronic underground coal-fire seam with `56` VIIRS hotspots + `1` MODIS match (`33%` conf, `~10h` gap), honestly labeled **Dual-sat matched · Medium**.
+- **Second pilot city (Jakhal, Fatehabad, Haryana — NCR-NW):** `cluster-166` (`29.78667, 75.80505`), `189 km` NW of Delhi, `53.59 MW` max FRP, `2` MODIS matches (up to `100%` conf, `2.1h` gap, **Dual-sat matched · High**). `10` real OSM sites in default `302° -> ESE 14.0 km` cone (`8 hospitals, 2 clinics`), nearest valid CPCB proxy `Huda Sector, Fatehabad - HSPCB` (`45.30 km`, flagged distant), OSRM detour `35.93 km / 66.9 min` (`4.3 min` smoke) vs shortest `23.53 km / 43.8 min` (`22.3 min` smoke) saving **`18.0 min`** smoke. WorldPop API returned HTTP 404 (`UNAVAILABLE`, zero fake population numbers).
 - **Cone exposure (default 330° wind -> SSE, 13.0 km):** `7` real OpenStreetMap sites (`3 schools, 3 hospitals, 1 clinic`).
 - **Route comparison (OSRM real roads):** Shortest `22.59 km` (`33.3 min`, `22.5 min` in smoke) vs clean detour `31.72 km` (`48.2 min`, `0.0 min` in smoke), saving `22.5 min` of smoke exposure.
 - **Nearest valid air quality proxy:** `Tata Stadium, Jorapokhar - JSPCB` (`5.44 km`), NAQI `120` (PM2.5 sub-index `112`; sub-index on `0–500` scale feeds overall NAQI).
 - **Population estimate (saved SSE polygon):** `182,529` people in `43.09 km²` (WorldPop v3 2025).
+
+## Backtest (10 Real Days)
+
+**Result:** **4 Match · 4 Partial · 2 Miss** (zero cherry-picking; mechanically graded)
+
+- **Selection:** 7 consecutive days (`2026-12-25`..`2026-12-31`) picking the daily highest-FRP detection inside our strict India polygon from NASA FIRMS public 7-day CSV + 3 documented 2024 India fire events.
+- **Grading rule:** `Match` = downwind PM2.5 rose `>= +10 µg/m³` OR `>= +10%` in `+1..+3h` window with `< 1.0 mm/h` rain. `Partial` = modest rise (`0 < delta < +10 µg/m³` and `< +10%`) OR elevated regional haze (`>= 35 µg/m³`) without a sharp spike. `Miss` = PM2.5 dropped (`<= 0`) with low baseline, heavy rain (`>= 1.0 mm/h`), or missing data.
+
+| Date | Place | Source / FRP | Cone / Target | ETA | Observed PM2.5 Δ | Verdict | Honest reason |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 (`08:58Z`) | Mhow Tahsil, Indore, Madhya Pradesh | VIIRS N20 (`31.6 MW`) | `19.8 km NNW` @ `16.8 km` | `102 min` | `43.8→42.1 (-1.7 µg/m³)` | **Partial** | Regional haze already elevated (`43.8 µg/m³`) with `-1.7 µg/m³` delta (no distinct plume spike). |
+| 2026-12-26 (`06:58Z`) | Wanching, Nagaland | VIIRS N20 (`52.9 MW`) | `6.8 km S` @ `6.0 km` | `106 min` | `8.9→12.5 (+3.6 µg/m³)` | **Match** | Downwind PM2.5 rose `+3.6 µg/m³` (`+40.4%`) in `+1..+3h` window. |
+| 2026-12-27 (`08:20Z`) | Bavla Taluka, Ahmedabad, Gujarat | VIIRS N20 (`49.2 MW`) | `22.6 km SSE` @ `19.2 km` | `102 min` | `19.4→18.6 (-0.8 µg/m³)` | **Miss** | Downwind PM2.5 dropped (`-0.8 µg/m³`, `-4.1%`); `0.1°` grid model missed localized plume or boundary-layer lifted. |
+| 2026-12-28 (`06:22Z`) | Nagaland/Sagaing border sliver (`26.50°N, 95.12°E`) | VIIRS N20 (`86.3 MW`) | `8.0 km SE` @ `6.8 km` | `102 min` | `12.5→17.0 (+4.5 µg/m³)` | **Match** | Downwind PM2.5 rose `+4.5 µg/m³` (`+36.0%`) in `+1..+3h` window. Simplified 136-vertex border polygon included a sliver just across eastern border (Hokyet, Sagaing, Myanmar). |
+| 2026-12-29 (`07:41Z`) | Mon, Nagaland | VIIRS N20 (`342.0 MW`) | `6.0 km SE` @ `6.0 km` | `150 min` | `25.3→36.1 (+10.8 µg/m³)` | **Match** | Downwind PM2.5 rose `+10.8 µg/m³` (`+42.7%`) in `+1..+3h` window. |
+| 2026-12-30 (`07:24Z`) | Manja, Karbi Anglong, Assam | VIIRS N20 (`73.2 MW`) | `14.2 km E` @ `12.1 km` | `102 min` | `22.2→23.1 (+0.9 µg/m³)` | **Partial** | Modest downwind rise (`+0.9 µg/m³`, `+4.1%`), below `+10 µg/m³`/`+10%` spike threshold. |
+| 2026-12-31 (`21:12Z`) | Jakhal, Fatehabad, Haryana | VIIRS N20 (`53.6 MW`) | `13.0 km SE` @ `11.0 km` | `102 min` | `103.1→101.3 (-1.8 µg/m³)` | **Partial** | Regional haze already elevated (`103.1 µg/m³`) with `-1.8 µg/m³` delta (no distinct plume spike). |
+| 2024-11-03 (`08:00Z`) | Punjab/Haryana Stubble Belt (Fatehabad/Sangrur) | Doc event (NASA EO) | `6.0 km E` @ `6.0 km` | `157 min` | `52.2→49.5 (-2.7 µg/m³)` | **Partial** | Regional haze already elevated (`52.2 µg/m³`) with `-2.7 µg/m³` delta. Exact single-pixel FRP requires FIRMS MAP_KEY. |
+| 2024-04-21 (`13:00Z`) | Ghazipur Landfill, East Delhi | Doc event (news/sat) | `13.0 km E` @ `11.0 km` | `102 min` | `21.5→30.7 (+9.2 µg/m³)` | **Match** | Downwind PM2.5 rose `+9.2 µg/m³` (`+42.8%`) in `+1..+3h` window. |
+| 2024-04-15 (`08:00Z`) | Nainital / Pauri Garhwal, Uttarakhand | Doc event (IIRS/FIRMS) | `23.8 km ENE` @ `20.2 km` | `102 min` | `28.5→27.4 (-1.1 µg/m³)` | **Miss** | Downwind PM2.5 dropped (`-1.1 µg/m³`, `-3.9%`); `0.1°` grid model missed localized fire / regional peak window note. |
+
+> NASA FIRMS 7-day public CSV + Open-Meteo historical grid model archive (not ground CPCB sensors). Free FIRMS MAP_KEY required for multi-year pixel archive.
 
 ## Run Locally
 

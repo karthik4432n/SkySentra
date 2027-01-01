@@ -824,7 +824,52 @@
       listEl.appendChild(li);
     });
 
+    renderBacktest();
     updateVoiceTranscript();
+  }
+
+  function renderBacktest() {
+    const bt = SNAP.backtest;
+    const sec = $('brief-backtest-section');
+    if (!sec) return;
+    if (!bt || !Array.isArray(bt.rows) || !bt.rows.length) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+    const sum = bt.summary || { match: 0, partial: 0, miss: 0, total: bt.rows.length };
+    const chip = $('brief-backtest-chip');
+    if (chip) {
+      chip.className = 'badge is-smoke';
+      chip.textContent = sum.match + ' Match · ' + sum.partial + ' Partial · ' + sum.miss + ' Miss';
+    }
+    const meth = $('brief-backtest-method');
+    if (meth) meth.textContent = bt.method || '';
+    const fn = $('brief-backtest-footnote');
+    if (fn) fn.textContent = bt.footnote || '';
+    const tbody = $('brief-backtest-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = bt.rows.map((r) => {
+      const frpTxt = r.frpMw !== null && r.frpMw !== undefined
+        ? r.frpMw.toFixed(1) + ' MW'
+        : 'Doc event';
+      const deltaTxt = r.pm25Delta !== null && r.pm25Delta !== undefined
+        ? (r.pm25Base !== null ? r.pm25Base.toFixed(1) + '→' + r.pm25Peak3h.toFixed(1) + ' (' : '') +
+          (r.pm25Delta >= 0 ? '+' : '') + r.pm25Delta.toFixed(1) + ' µg/m³' +
+          (r.pm25Base !== null ? ')' : '')
+        : 'N/A';
+      const vCls = r.verdict === 'Match' ? 'is-verdict-match' : (r.verdict === 'Partial' ? 'is-verdict-partial' : 'is-verdict-miss');
+      return '<tr>' +
+        '<td class="is-nowrap"><strong>' + escapeHtml(r.date) + '</strong><br><small>' + escapeHtml(r.timeUtc || '') + '</small></td>' +
+        '<td>' + escapeHtml(r.place) + '</td>' +
+        '<td class="is-nowrap">' + escapeHtml(frpTxt) + '<br><small>' + (r.kind === 'historical' ? 'Historical ref' : 'VIIRS N20') + '</small></td>' +
+        '<td class="is-nowrap">' + r.coneKm.toFixed(1) + ' km ' + escapeHtml(r.downwindDir) + '<br><small>@ ' + r.targetDistKm.toFixed(1) + ' km</small></td>' +
+        '<td class="is-nowrap">' + r.etaMin + ' min</td>' +
+        '<td class="is-nowrap">' + escapeHtml(deltaTxt) + '</td>' +
+        '<td class="is-nowrap"><span class="badge ' + vCls + '">' + escapeHtml(r.verdict) + '</span></td>' +
+        '<td>' + escapeHtml(r.reason) + '</td>' +
+      '</tr>';
+    }).join('');
   }
 
   function updateVoiceTranscript() {
@@ -1797,6 +1842,7 @@
     'btn-toggle-det-aqi',
     'btn-toggle-det-insat',
     'btn-toggle-brief-route',
+    'btn-toggle-backtest',
     'btn-toggle-limits',
   ].forEach((id) => {
     const el = $(id);

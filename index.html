@@ -536,6 +536,41 @@
             </div>
           </div>
 
+          <!-- Collapsible 10-Day Real Backtest Proof -->
+          <section class="brief-box brief-backtest-card" id="brief-backtest-section">
+            <button type="button" class="accordion-head brief-bt-toggle" id="btn-toggle-backtest" aria-expanded="false" aria-controls="brief-backtest-body">
+              <span class="brief-bt-main">
+                <span class="fp-kicker">Honest Validation · Historical Replay</span>
+                <strong>Backtest (10 Real Days)</strong>
+              </span>
+              <span class="accordion-right">
+                <span class="badge is-smoke" id="brief-backtest-chip">10 events</span>
+                <i class="chev" aria-hidden="true">▸</i>
+              </span>
+            </button>
+            <div class="fold-body print-expand" id="brief-backtest-body" hidden>
+              <p class="tiny-note" id="brief-backtest-method"></p>
+              <div class="bt-table-wrap no-scrollbar">
+                <table class="bt-table" id="brief-backtest-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Place</th>
+                      <th>Source / FRP</th>
+                      <th>Cone / Target</th>
+                      <th>ETA</th>
+                      <th>PM2.5 Δ</th>
+                      <th>Verdict</th>
+                      <th>Honest reason</th>
+                    </tr>
+                  </thead>
+                  <tbody id="brief-backtest-tbody"></tbody>
+                </table>
+              </div>
+              <p class="bt-footnote" id="brief-backtest-footnote"></p>
+            </div>
+          </section>
+
           <!-- Secondary buttons at bottom: Data sources drawer + Honest limits accordion -->
           <footer class="brief-footer-actions no-print">
             <button type="button" class="btn-outline btn-sm" id="btn-open-sources">
