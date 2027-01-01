@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" href="data:," />
+  <title>SkySentra — See the smoke before it reaches you</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR (single compact frosted row) -->
+    <header class="topbar no-print" role="banner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <rect x="3" y="10" width="6" height="8" rx="1" stroke="#cbd5e1" stroke-width="1.6"/>
+            <rect x="19" y="10" width="6" height="8" rx="1" stroke="#cbd5e1" stroke-width="1.6"/>
+            <path d="M9 14H19" stroke="#cbd5e1" stroke-width="1.6"/>
+            <circle cx="14" cy="14" r="3.4" fill="#171a21" stroke="#f59e0b" stroke-width="1.8"/>
+            <path d="M11 20.5C12.2 22.3 15.8 22.3 17 20.5" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M12.3 7.5C13.4 6.2 14.6 6.2 15.7 7.5" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">SkySentra</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-tag">See the smoke before it reaches you.</span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="top-chip is-fire-chip" title="Strict India boundary polygon VIIRS detections">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M8.5 1.6C8.8 4.2 6.8 5.4 6.8 7.6C6.8 8.3 7.2 8.9 7.8 9.2C7.4 7.8 8.4 6.9 9 6.2C9.8 7.4 11.4 8.7 11.4 10.7C11.4 12.7 9.9 14.3 7.9 14.3C5.6 14.3 4 12.6 4 10.3C4 7.2 6.5 5.2 8.5 1.6Z" fill="#ef4444"/>
+          </svg>
+          <strong><span id="stat-india-total">877</span> fires in India</strong>
+        </div>
+
+        <div class="top-chip is-time-chip" title="Latest satellite pass in strict India polygon">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.8" stroke="#9ca3af" stroke-width="1.4"/>
+            <path d="M8 4.7V8.2L10.3 9.5" stroke="#9ca3af" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span id="top-updated-text">Updated 2026-12-31 21:16Z</span>
+          <span class="status-pill is-cached" id="global-status-pill" title="Snapshot provenance status">CACHED 2027-01-01</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn-refresh" id="btn-refresh-live" title="Attempt live CORS refresh (updates status honestly)">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M13 8A5 5 0 1 1 11.5 4.4L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13 3.2V6H10.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+        <div class="region-badge" aria-label="Operating region">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M8 14S12.5 10.1 12.5 6.5A4.5 4.5 0 1 0 3.5 6.5C3.5 10.1 8 14 8 14Z" stroke="#9ca3af" stroke-width="1.4"/>
+            <circle cx="8" cy="6.5" r="1.5" fill="#d1d5db"/>
+          </svg>
+          <div class="region-text">
+            <strong>India</strong>
+            <span>National Operations</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="refresh-toast no-print" id="refresh-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- SCREEN 1: LIVE MAP -->
+    <main class="screen is-active" id="screen-live" role="tabpanel" aria-label="Live Map">
+      <div class="map-full">
+        <div id="map-live" class="leaflet-host"></div>
+        <canvas id="fallback-map-live" class="fallback-canvas" hidden></canvas>
+
+        <!-- Subtle floating map action pills -->
+        <div class="map-center-actions no-print">
+          <button type="button" class="btn-map-pill is-inspect" id="btn-inspect-dhanbad">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Inspect Dhanbad Cone
+          </button>
+          <button type="button" class="btn-map-pill" id="btn-india-view" hidden>
+            Reset India View
+          </button>
+        </div>
+
+        <div class="tile-badge" id="tile-mode-live" hidden>Offline vector map fallback</div>
+
+        <!-- LEFT FLOATING PANEL -->
+        <aside class="float-panel float-left no-scrollbar" aria-label="Fire detection and conditions">
+          <div class="fp-section">
+            <div class="fp-kicker">FIRE DETECTION</div>
+            <div class="seg-toggle" role="group" aria-label="Fire visibility filter">
+              <button type="button" class="seg-btn is-active" id="btn-filter-all" aria-pressed="true">
+                <i class="seg-dot"></i>All fires (<span id="lbl-count-all">877</span>)
+              </button>
+              <button type="button" class="seg-btn" id="btn-filter-dual" aria-pressed="false">
+                Dual-confirmed (<span id="lbl-count-dual">14</span>)
+              </button>
+            </div>
+          </div>
+
+          <div class="fp-card">
+            <div class="fp-head-row">
+              <div class="fp-card-title">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+                  <path d="M2 6H9.8A1.8 1.8 0 1 0 8.5 3.1" stroke="#9ca3af" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M2 9.5H12.2A1.8 1.8 0 1 1 10.9 12.4" stroke="#9ca3af" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>WIND</span>
+              </div>
+              <button type="button" class="mini-expand-btn" id="btn-toggle-live-wind" aria-expanded="false" aria-controls="live-wind-details">
+                <span>Details</span><i class="chev" aria-hidden="true">▸</i>
+              </button>
+            </div>
+            <div class="wind-row">
+              <div class="compass-dial" aria-hidden="true">
+                <svg viewBox="0 0 76 76" width="68" height="68">
+                  <circle cx="38" cy="38" r="32" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+                  <circle cx="38" cy="38" r="24" fill="none" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 3" stroke-width="1"/>
+                  <text x="38" y="13" text-anchor="middle" fill="#9ca3af" font-size="8" font-weight="700">N</text>
+                  <text x="64" y="40.5" text-anchor="middle" fill="#9ca3af" font-size="8" font-weight="700">E</text>
+                  <text x="38" y="69" text-anchor="middle" fill="#9ca3af" font-size="8" font-weight="700">S</text>
+                  <text x="12" y="40.5" text-anchor="middle" fill="#9ca3af" font-size="8" font-weight="700">W</text>
+                  <g id="live-compass-arrow" transform="rotate(150 38 38)">
+                    <path d="M38 14L44.5 33L38 29.5L31.5 33L38 14Z" fill="#f59e0b"/>
+                    <path d="M38 29.5V54" stroke="#e5e7eb" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="38" cy="38" r="2.6" fill="#0f1115" stroke="#e5e7eb" stroke-width="1.4"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="wind-stats">
+                <strong class="wind-speed" id="live-wind-val">6.5 km/h</strong>
+                <span class="wind-dir" id="live-wind-sub">From 330° → SSE</span>
+              </div>
+            </div>
+            <div class="fold-body" id="live-wind-details" hidden>
+              <small class="wind-gust" id="live-wind-gust">Gusts 21.2 km/h · Open-Meteo CACHED</small>
+            </div>
+          </div>
+
+          <div class="fp-card">
+            <div class="fp-head-row">
+              <div class="fp-card-title">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+                  <path d="M3 13V9M7 13V5M11 13V7M14 13V3" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span id="live-aqi-kicker">AQI · NEAR PLUME</span>
+              </div>
+              <span class="badge is-smoke" id="live-aqi-cat">NAQI 120 · MODERATE</span>
+            </div>
+            <div class="aqi-hero">
+              <span class="aqi-label">PM2.5</span>
+              <strong class="aqi-score" id="live-cpcb-pm25">112</strong>
+              <span class="aqi-subtag">sub-idx</span>
+            </div>
+            <div class="aqi-bar-wrap" aria-hidden="true">
+              <div class="aqi-bar-track"></div>
+              <span class="aqi-bar-dot" id="live-aqi-dot" style="left: 22.4%;"></span>
+            </div>
+            <div class="aqi-short-row">
+              <span class="aqi-short-station" id="live-cpcb-short">Jorapokhar · 5.44 km</span>
+              <button type="button" class="mini-expand-btn" id="btn-toggle-live-aqi" aria-expanded="false" aria-controls="live-aqi-details">
+                <span>Details</span><i class="chev" aria-hidden="true">▸</i>
+              </button>
+            </div>
+            <div class="warn-line" id="live-cpcb-warn" hidden></div>
+            <div class="fold-body" id="live-aqi-details" hidden>
+              <div class="aqi-foot" id="live-cpcb-meta">Tata Stadium, Jorapokhar - JSPCB (5.44 km) · 0–500 proxy</div>
+              <div class="aqi-model-line" id="live-model-line">Open-Meteo model: US AQI 171 · PM2.5 34.0 µg/m³</div>
+            </div>
+          </div>
+
+          <div class="fp-card">
+            <div class="fp-head-row">
+              <div class="fp-card-title">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+                  <path d="M8 1.8L13 4V7.8C13 10.9 10.8 13.4 8 14.3C5.2 13.4 3 10.9 3 7.8V4L8 1.8Z" stroke="#9ca3af" stroke-width="1.35"/>
+                </svg>
+                <span>CONFIDENCE</span>
+              </div>
+              <span class="badge is-smoke" id="live-conf-pill">Medium</span>
+            </div>
+            <div class="conf-short-row">
+              <div class="conf-headline" id="live-conf-headline">2 satellites confirmed</div>
+              <button type="button" class="mini-expand-btn" id="btn-toggle-live-conf" aria-expanded="false" aria-controls="live-conf-details">
+                <span>Details</span><i class="chev" aria-hidden="true">▸</i>
+              </button>
+            </div>
+            <div class="fold-body" id="live-conf-details" hidden>
+              <ul class="conf-rows" id="live-conf-rows"></ul>
+              <p class="conf-reason" id="live-conf-reason">MODIS conf 33%, ~10h gap vs VIIRS</p>
+            </div>
+          </div>
+
+          <button type="button" class="fp-ndma-chip fp-ndma-btn" id="btn-toggle-live-ndma" aria-expanded="false" aria-controls="live-ndma-sub">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <path d="M8 1.8L13 4V7.8C13 10.9 10.8 13.4 8 14.3C5.2 13.4 3 10.9 3 7.8V4L8 1.8Z" stroke="#22c55e" stroke-width="1.4"/>
+              <path d="M5.7 8.1L7.3 9.7L10.5 6.4" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="ndma-chip-text">
+              <strong id="live-ndma-text">NDMA: No official alert</strong>
+              <small id="live-ndma-sub" hidden>100 CAP links checked · cached India feed</small>
+            </div>
+            <i class="chev ndma-chev" aria-hidden="true">▸</i>
+          </button>
+        </aside>
+
+        <!-- RIGHT FLOATING PANEL -->
+        <aside class="float-panel float-right no-scrollbar" aria-label="Selected fire and exposure">
+          <div class="fp-head-row">
+            <span class="fp-kicker">SELECTED FIRE</span>
+            <span class="badge is-fire" id="live-active-badge">ACTIVE</span>
+          </div>
+          <div class="sel-title-row">
+            <h2 class="sel-id" id="live-cluster-id">C-1</h2>
+            <span class="sel-region" id="live-cluster-name">Dhanbad / Jharia Coalfield, Jharkhand</span>
+          </div>
+          <div class="sel-coords" id="live-cluster-coords">23.75°N, 86.40°E</div>
+
+          <div class="ref-banner" id="live-ref-banner" hidden>
+            Dhanbad (cluster-1) reference snapshot used for population, receptors, and CPCB — no local snapshot fetched for this cluster.
+          </div>
+
+          <div class="mini-stats-3">
+            <div class="ms-box">
+              <span>FRP</span>
+              <strong id="live-stat-frp">7.1 MW</strong>
+              <small>max</small>
+            </div>
+            <div class="ms-box">
+              <span>Cluster</span>
+              <strong id="live-stat-pts">56 pts</strong>
+              <small>VIIRS</small>
+            </div>
+            <div class="ms-box">
+              <span>Confidence</span>
+              <strong id="live-stat-conf">Medium</strong>
+              <small id="live-stat-conf-sub">33% MODIS</small>
+            </div>
+          </div>
+
+          <div class="fp-card fp-card-compact">
+            <div class="fp-card-title">SMOKE PLUME</div>
+            <div class="plume-bar-row">
+              <div class="plume-bar-track"><span class="plume-bar-fill"></span></div>
+              <span class="plume-arrow" aria-hidden="true">→</span>
+            </div>
+            <div class="plume-meta">
+              <strong id="live-cone-val">To SSE · 13.0 km (2h)</strong>
+              <span id="live-pop-line">ESTIMATE: 182,529 in saved 43.1 km² SSE polygon</span>
+            </div>
+          </div>
+
+          <div class="fp-exposure-wrap">
+            <div class="fp-head-row">
+              <span class="fp-kicker" id="live-receptor-kicker">EXPOSURE (NEXT 2 HRS)</span>
+              <span class="badge is-smoke" id="live-receptor-count">7 sites</span>
+            </div>
+            <ul class="exp-list no-scrollbar" id="live-receptor-list"></ul>
+          </div>
+
+          <div class="fp-cta-stack">
+            <button type="button" class="btn-alert btn-full" id="btn-live-alert">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M8 2.2A3.6 3.6 0 0 0 4.4 5.8V8.8L3.1 10.6H12.9L11.6 8.8V5.8A3.6 3.6 0 0 0 8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M6.6 12.2A1.5 1.5 0 0 0 9.4 12.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>Alert nearby facilities</span>
+            </button>
+            <button type="button" class="btn-outline btn-full" id="btn-go-brief-from-live">View brief →</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: EXPOSURE + DETOUR -->
+    <main class="screen" id="screen-detour" role="tabpanel" aria-label="Exposure and Detour" hidden>
+      <div class="map-full">
+        <div id="map-detour" class="leaflet-host"></div>
+        <canvas id="fallback-map-detour" class="fallback-canvas" hidden></canvas>
+
+        <div class="ref-banner ref-banner-float" id="detour-ref-banner" hidden>
+          Dhanbad (cluster-1) reference snapshot — map cone, routes, receptors, WorldPop, and CPCB below are NOT local to the selected cluster.
+        </div>
+
+        <div class="tile-badge" id="tile-mode-detour" hidden>Offline vector map fallback</div>
+
+        <!-- LEFT FLOATING PANEL (Route summary + Confidence + AQI + INSAT) -->
+        <aside class="float-panel float-left no-scrollbar" aria-label="Detour summary and confidence">
+          <div class="fp-section">
+            <div class="fp-head-row">
+              <span class="fp-kicker">ROUTE COMPARISON</span>
+              <span class="badge is-ok" id="det-best-badge">Detour cleaner</span>
+            </div>
+            <div class="route-cards-stack">
+              <div class="route-mini is-danger" id="card-route-short">
+                <div>
+                  <span class="route-mini-tag" id="route-short-tag">Shortest route</span>
+                  <strong id="route-short-stats">22.59 km · 33.3 min</strong>
+                </div>
+                <span class="route-mini-exp" id="route-short-exp">22.5 min smoke</span>
+              </div>
+              <div class="route-mini is-ok" id="card-route-detour">
+                <div>
+                  <span class="route-mini-tag" id="route-detour-tag">Clean detour</span>
+                  <strong id="route-detour-stats">31.72 km · 48.2 min</strong>
+                </div>
+                <span class="route-mini-exp" id="route-detour-exp">0.0 min smoke</span>
+              </div>
+              <div class="route-saved-line" id="route-saved-line">
+                <span id="route-saved-tag">Smoke saved</span>
+                <strong id="route-saved-min">22.5 min</strong>
+                <small id="route-extra-min">+14.9 min drive</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="fp-card fp-card-compact">
+            <div class="fp-head-row">
+              <div class="fp-card-title">CONFIDENCE</div>
+              <span class="badge is-smoke" id="det-conf-badge">Medium</span>
+            </div>
+            <div class="conf-short-row">
+              <span class="conf-short-text" id="det-conf-short">Dual-sat matched · Medium</span>
+              <button type="button" class="mini-expand-btn" id="btn-toggle-det-conf" aria-expanded="false" aria-controls="det-conf-details">
+                <span>Details</span><i class="chev" aria-hidden="true">▸</i>
+              </button>
+            </div>
+            <div class="fold-body" id="det-conf-details" hidden>
+              <div class="kv-list" id="det-conf-list"></div>
+            </div>
+          </div>
+
+          <div class="fp-card fp-card-compact accordion-card">
+            <button type="button" class="accordion-head" id="btn-toggle-det-aqi" aria-expanded="false" aria-controls="det-aqi-body">
+              <span class="accordion-title" id="det-aqi-kicker">Ground vs Model AQI</span>
+              <span class="accordion-right">
+                <span class="badge is-cached" id="det-aqi-chip">CPCB 5.44 km</span>
+                <i class="chev" aria-hidden="true">▸</i>
+              </span>
+            </button>
+            <div class="fold-body" id="det-aqi-body" hidden>
+              <div class="fp-head-row">
+                <span class="tiny-note">Community proxy vs grid model</span>
+                <span class="badge is-cached" id="det-aqi-badge">Proxy vs Model</span>
+              </div>
+              <div class="aqi-compare">
+                <div class="aqi-box">
+                  <div class="aqi-head">
+                    <span>CPCB proxy</span>
+                    <span class="badge is-cached" id="det-cpcb-badge">CACHED</span>
+                  </div>
+                  <strong class="aqi-big" id="det-cpcb-aqi">120</strong>
+                  <small id="det-cpcb-name">Tata Stadium (5.44 km)</small>
+                  <small class="muted-line" id="det-cpcb-detail">PM2.5 112 · PM10 120 (0–500)</small>
+                </div>
+                <div class="aqi-box">
+                  <div class="aqi-head">
+                    <span>Open-Meteo</span>
+                    <span class="badge is-model" id="det-model-badge">MODEL</span>
+                  </div>
+                  <strong class="aqi-big" id="det-model-aqi">171</strong>
+                  <small>US AQI (grid model)</small>
+                  <small class="muted-line" id="det-model-detail">PM2.5 34.0 · PM10 36.1 µg/m³</small>
+                </div>
+              </div>
+              <div class="warn-line" id="det-cpcb-warn" hidden></div>
+              <p class="tiny-note" id="det-stale-note">Sardar Patel Nagar, Dhanbad (6.65 km) skipped: valid:false / stale.</p>
+            </div>
+          </div>
+
+          <div class="fp-card fp-card-compact accordion-card">
+            <button type="button" class="accordion-head" id="btn-toggle-det-insat" aria-expanded="false" aria-controls="det-insat-body">
+              <span class="accordion-title">INSAT-3D Weather</span>
+              <span class="accordion-right">
+                <span class="badge is-blocked">MOSDAC: BLOCKED</span>
+                <i class="chev" aria-hidden="true">▸</i>
+              </span>
+            </button>
+            <div class="fold-body" id="det-insat-body" hidden>
+              <div class="insat-row">
+                <img src="data/insat_3d_ir1.jpg" alt="IMD INSAT-3D IR1 weather satellite image" class="insat-thumb" />
+                <p class="tiny-note">
+                  Cached IMD INSAT-3D IR1 cloud context. MOSDAC fire/MIR timed out — architecture slot only (zero fake fire dots).
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT FLOATING PANEL (Affected sites) -->
+        <aside class="float-panel float-right no-scrollbar" aria-label="Affected sites in cone">
+          <div class="fp-head-row">
+            <span class="fp-kicker" id="det-receptor-kicker">AFFECTED SITES (LIVE CONE)</span>
+            <span class="badge is-smoke" id="det-receptor-count">7 sites</span>
+          </div>
+          <p class="det-cone-sub" id="det-cone-sub">13.0 km SSE cone · 2h spread · real OSM points</p>
+          <div class="fp-exposure-wrap">
+            <ul class="exp-list no-scrollbar" id="det-receptor-list"></ul>
+          </div>
+          <div class="fp-cta-stack">
+            <button type="button" class="btn-alert btn-full" id="btn-det-alert">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M8 2.2A3.6 3.6 0 0 0 4.4 5.8V8.8L3.1 10.6H12.9L11.6 8.8V5.8A3.6 3.6 0 0 0 8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M6.6 12.2A1.5 1.5 0 0 0 9.4 12.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>Alert nearby facilities</span>
+            </button>
+            <button type="button" class="btn-outline btn-full" id="btn-go-brief">View brief →</button>
+          </div>
+        </aside>
+
+        <!-- FLOATING WIND SLIDER (centered above bottom 3-tab pill) -->
+        <div class="wind-float-bar">
+          <div class="wind-slider-head">
+            <label for="wind-dir-slider">
+              <strong>Test Wind</strong>
+              <span id="wind-slider-readout">From 330° → SSE (150°)</span>
+            </label>
+            <button type="button" class="btn-outline btn-xs" id="btn-reset-wind">Reset Live Wind</button>
+          </div>
+          <input type="range" id="wind-dir-slider" min="0" max="359" step="1" value="330" aria-label="Wind direction in degrees" />
+          <div class="wind-slider-note" id="wind-pop-note">WorldPop 182,529 is cached for the live 330° (43.1 km²) SSE polygon.</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: ACTION BRIEF (Short-first default view) -->
+    <main class="screen" id="screen-brief" role="tabpanel" aria-label="Action Brief" hidden>
+      <div class="brief-scroll no-scrollbar">
+        <article class="brief-sheet brief-sheet-clean">
+          <header class="brief-head">
+            <div>
+              <div class="brief-kicker">SkySentra · Action Brief</div>
+              <h1 id="brief-title">Dhanbad / Jharia Coalfield, Jharkhand</h1>
+              <p class="brief-meta" id="brief-meta">C-1 · Dual-sat Medium · Wind 6.5 km/h SSE · 13.0 km cone</p>
+            </div>
+            <div class="brief-head-actions">
+              <span class="badge is-ok" id="brief-ndma-chip">NDMA: No official alert</span>
+              <button type="button" class="btn-alert btn-sm no-print" id="btn-print-brief">Print / Save PDF</button>
+            </div>
+          </header>
+
+          <div class="ref-banner" id="brief-ref-banner" hidden>
+            Dhanbad (cluster-1) reference snapshot: affected sites, driving routes, WorldPop, and CPCB figures below come from the Dhanbad reference snapshot, not the selected cluster.
+          </div>
+
+          <!-- 3 Big KPI Numbers ONLY -->
+          <section class="brief-kpis" aria-label="Key numbers">
+            <div class="kpi-card">
+              <span class="kpi-label">Sites affected</span>
+              <strong class="kpi-value" id="brief-kpi-sites">7</strong>
+              <small class="kpi-sub" id="brief-kpi-sites-sub">3 schools · 3 hospitals · 1 clinic</small>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Earliest ETA</span>
+              <strong class="kpi-value is-amber" id="brief-kpi-eta">17 min</strong>
+              <small class="kpi-sub" id="brief-kpi-eta-sub">Kids Graden Secondary School</small>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label" id="brief-kpi-saved-lbl">Smoke saved</span>
+              <strong class="kpi-value is-green" id="brief-kpi-saved">22.5 min</strong>
+              <small class="kpi-sub" id="brief-kpi-saved-sub">via clean detour</small>
+            </div>
+          </section>
+
+          <div class="brief-grid brief-grid-clean">
+            <div class="brief-col">
+              <section class="brief-box">
+                <h2 id="brief-receptors-head">Affected sites (click for action)</h2>
+                <ul class="brief-receptors" id="brief-receptors"></ul>
+              </section>
+            </div>
+
+            <div class="brief-col">
+              <section class="brief-box">
+                <h2>Immediate checklist</h2>
+                <ul class="action-checklist" id="brief-checklist">
+                  <li><span class="chk-box">☐</span><span><strong>Close windows &amp; vents</strong> on downwind facades.</span></li>
+                  <li><span class="chk-box">☐</span><span><strong>Move outdoor activity indoors</strong> for the next 2 hours.</span></li>
+                  <li><span class="chk-box">☐</span><span><strong>N95 / mask advisory</strong> for vulnerable residents outdoors.</span></li>
+                </ul>
+              </section>
+
+              <section class="brief-box brief-route-card">
+                <button type="button" class="accordion-head brief-route-toggle" id="btn-toggle-brief-route" aria-expanded="false" aria-controls="brief-route-details">
+                  <span class="brief-route-main">
+                    <span class="fp-kicker">Recommended route</span>
+                    <strong id="brief-route-shortline">Clean detour · saves 22.5 min smoke</strong>
+                  </span>
+                  <i class="chev" aria-hidden="true">▸</i>
+                </button>
+                <div class="fold-body print-expand" id="brief-route-details" hidden>
+                  <p class="brief-detour-line" id="brief-detour-summary">—</p>
+                  <div class="brief-route-nums" id="brief-route-nums"></div>
+                </div>
+              </section>
+
+              <section class="brief-box" id="brief-voice-section">
+                <h2>Voice alert</h2>
+                <div class="voice-controls no-print">
+                  <label for="voice-lang" class="sr-only">Alert language</label>
+                  <select id="voice-lang" class="voice-select">
+                    <option value="en-IN">English (en-IN)</option>
+                    <option value="hi-IN">Hindi (hi-IN)</option>
+                    <option value="ta-IN">Tamil (ta-IN)</option>
+                    <option value="te-IN">Telugu (te-IN)</option>
+                  </select>
+                  <button type="button" class="btn-ok btn-sm" id="btn-voice-play">▶ Play</button>
+                  <button type="button" class="btn-outline btn-sm" id="btn-voice-stop">■ Stop</button>
+                  <button type="button" class="btn-outline btn-sm" id="btn-toggle-transcript" aria-expanded="false" aria-controls="voice-transcript">Show transcript</button>
+                </div>
+                <div class="voice-transcript print-expand" id="voice-transcript" aria-live="polite" hidden></div>
+                <small class="muted-line no-print" id="voice-status">Browser speechSynthesis when available.</small>
+              </section>
+            </div>
+          </div>
+
+          <!-- Secondary buttons at bottom: Data sources drawer + Honest limits accordion -->
+          <footer class="brief-footer-actions no-print">
+            <button type="button" class="btn-outline btn-sm" id="btn-open-sources">
+              Data sources (<span id="lbl-sources-count">11</span>) ▸
+            </button>
+            <button type="button" class="btn-outline btn-sm" id="btn-toggle-limits" aria-expanded="false" aria-controls="brief-limits-body">
+              <span>Honest limits</span><i class="chev" aria-hidden="true">▸</i>
+            </button>
+          </footer>
+          <div class="brief-limits-panel print-expand" id="brief-limits-body" hidden>
+            <strong>Honest limits:</strong> Simplified 136-vertex India border polygon (drops PK/MM/BT border points and may omit tiny coastal edges); flat 2D sector cone (no terrain, plume-rise, or 3D dispersion); community CPCB proxy (not official GoI host, 0–500 sub-index); Open-Meteo AQI is grid model output (not a ground sensor); WorldPop v3 (2025) is a saved gridded estimate for the 43.09 km² SSE polygon; zero invented student or patient counts.
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- SLIDE-OVER DATA SOURCES DRAWER (11 sources, click any row for full note) -->
+    <div class="drawer-backdrop no-print" id="sources-backdrop" hidden></div>
+    <aside class="sources-drawer no-print no-scrollbar" id="sources-drawer" role="dialog" aria-modal="true" aria-labelledby="sources-drawer-title" hidden>
+      <div class="drawer-head">
+        <div>
+          <span class="fp-kicker">PROVENANCE &amp; HONESTY</span>
+          <h2 id="sources-drawer-title">Data sources (11)</h2>
+        </div>
+        <button type="button" class="btn-outline btn-sm" id="btn-close-sources" aria-label="Close data sources drawer">Close ✕</button>
+      </div>
+      <p class="drawer-sub">Click any row to view its full note and caveats.</p>
+      <ul class="drawer-list" id="sources-drawer-list"></ul>
+    </aside>
+
+    <!-- BOTTOM-CENTER FLOATING 3-TAB PILL -->
+    <nav class="bottom-tabs no-print" role="tablist" aria-label="SkySentra screens">
+      <button type="button" class="btab-btn is-active" role="tab" aria-selected="true" data-screen="live">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <path d="M2 3.8L6 2.3L10 3.8L14 2.3V12.2L10 13.7L6 12.2L2 13.7V3.8Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+          <path d="M6 2.3V12.2M10 3.8V13.7" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+        <span>Live Map</span>
+      </button>
+      <button type="button" class="btab-btn" role="tab" aria-selected="false" data-screen="detour">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <circle cx="3.5" cy="11.5" r="1.6" stroke="currentColor" stroke-width="1.35"/>
+          <circle cx="12.5" cy="4.5" r="1.6" stroke="currentColor" stroke-width="1.35"/>
+          <path d="M5.1 11.5H7.2C8.8 11.5 8.8 4.5 10.4 4.5H10.9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        </svg>
+        <span>Exposure + Detour</span>
+      </button>
+      <button type="button" class="btab-btn" role="tab" aria-selected="false" data-screen="brief">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <rect x="3" y="2.2" width="10" height="11.6" rx="1.6" stroke="currentColor" stroke-width="1.35"/>
+          <path d="M5.5 5.8H10.5M5.5 8.4H10.5M5.5 11H8.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span>Action Brief</span>
+      </button>
+    </nav>
+
+    <div class="sources-footnote no-print">Sources: VIIRS · MODIS · Open-Meteo · CPCB proxy · OSM · OSRM</div>
+  </div>
+
+  <script src="data/snapshot.js"></script>
+  <script src="src/plume-engine.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

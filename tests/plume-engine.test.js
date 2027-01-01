@@ -1,0 +1,239 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const PE = require('../src/plume-engine.js');
+
+let passed = 0;
+let failed = 0;
+
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log('PASS  ' + name);
+  } catch (err) {
+    failed++;
+    console.error('FAIL  ' + name);
+    console.error('      ' + (err && err.message ? err.message : err));
+  }
+}
+
+console.log('=== SkySentra Plume Engine Tests ===');
+
+test('1. parseCsv parses quoted fields, numbers, CRLF, and preserves leading-zero acq_time', () => {
+  const csv = [
+    'latitude,longitude,frp,acq_date,acq_time,confidence,note',
+    '23.7543,86.3962,7.14,2026-12-31,0705,nominal,"Jharia, coal seam"',
+    '19.0760,72.8777,4.20,2026-12-31,0020,high,"clean"',
+  ].join('\r\n');
+  const rows = PE.parseCsv(csv);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].latitude, 23.7543);
+  assert.equal(rows[0].longitude, 86.3962);
+  assert.equal(rows[0].frp, 7.14);
+  assert.equal(rows[0].acq_time, '0705');
+  assert.equal(rows[0].note, 'Jharia, coal seam');
+  assert.equal(rows[1].acq_time, '0020');
+});
+
+test('2. haversineKm computes known distance accurately', () => {
+  const d = PE.haversineKm(23.7562, 86.4060, 23.707909, 86.41467);
+  assert.ok(d > 5.0 && d < 5.8, 'Expected ~5.44 km from Dhanbad to Jorapokhar, got ' + d.toFixed(3));
+  assert.equal(PE.haversineKm(23.75, 86.40, 23.75, 86.40), 0);
+});
+
+test('3. filterIndiaBbox keeps India rows and excludes outside + SE ocean/Myanmar corner', () => {
+  const rows = [
+    { latitude: 23.75, longitude: 86.40 }, // Dhanbad (IN)
+    { latitude: 13.08, longitude: 80.27 }, // Chennai (IN)
+    { latitude: 14.17, longitude: 100.92 }, // Thailand (OUT)
+    { latitude: 18.06, longitude: 54.55 }, // Oman (OUT)
+    { latitude: 16.50, longitude: 95.00 }, // SE corner lon>92.5 && lat<22 (OUT)
+    { latitude: 26.70, longitude: 93.50 }, // Assam lon>92.5 && lat>=22 (IN)
+  ];
+  const kept = PE.filterIndiaBbox(rows);
+  assert.equal(kept.length, 3);
+  assert.equal(kept[0].latitude, 23.75);
+  assert.equal(kept[1].latitude, 13.08);
+  assert.equal(kept[2].latitude, 26.70);
+});
+
+test('4. clusterFires groups nearby points within 10 km and sorts by count desc', () => {
+  const rows = [
+    { latitude: 23.750, longitude: 86.400, frp: 3.0, acq_date: '2026-12-31', acq_time: '1200', confidence: 'nominal' },
+    { latitude: 23.760, longitude: 86.405, frp: 7.5, acq_date: '2026-12-31', acq_time: '1932', confidence: 'high' },
+    { latitude: 23.755, longitude: 86.410, frp: 4.1, acq_date: '2026-12-31', acq_time: '1400', confidence: 'nominal' },
+    { latitude: 28.610, longitude: 77.210, frp: 9.2, acq_date: '2026-12-31', acq_time: '1800', confidence: 'high' },
+  ];
+  const clusters = PE.clusterFires(rows, 10);
+  assert.equal(clusters.length, 2);
+  assert.equal(clusters[0].count, 3);
+  assert.equal(clusters[0].maxFrp, 7.5);
+  assert.equal(clusters[0].latestTimestamp, '2026-12-31T19:32:00Z');
+  assert.equal(clusters[1].count, 1);
+});
+
+test('5. matchDualSatellite assigns coupled High / Medium / Low-Medium confidence tiers', () => {
+  const viirsClusters = [
+    { id: 'c1', centroidLat: 23.754, centroidLon: 86.396, count: 56, maxFrp: 7.1, highConfCount: 0, latestTimestamp: '2026-12-31T19:32:00Z' },
+    { id: 'c2', centroidLat: 21.145, centroidLon: 79.088, count: 8, maxFrp: 15.0, highConfCount: 3, latestTimestamp: '2026-12-31T14:00:00Z' },
+    { id: 'c3', centroidLat: 19.076, centroidLon: 72.877, count: 2, maxFrp: 4.2, highConfCount: 0, latestTimestamp: '2026-12-31T12:00:00Z' },
+    { id: 'c4', centroidLat: 22.572, centroidLon: 88.363, count: 4, maxFrp: 9.0, highConfCount: 1, latestTimestamp: '2026-12-31T18:00:00Z' },
+  ];
+  const modisRows = [
+    { latitude: 23.760, longitude: 86.410, frp: 11.2, confidence: '33', acq_date: '2026-12-31', acq_time: '0934' }, // 33%, ~10h gap -> Medium
+    { latitude: 21.150, longitude: 79.090, frp: 20.1, confidence: '85', acq_date: '2026-12-31', acq_time: '1230' }, // 85%, 1.5h gap -> High
+    // Coupled check on c4: stale high-conf (85%, 12h gap) + fresh low-conf (30%, 1h gap) MUST stay Medium
+    { latitude: 22.575, longitude: 88.365, frp: 14.0, confidence: '85', acq_date: '2026-12-31', acq_time: '0600' },
+    { latitude: 22.570, longitude: 88.360, frp: 6.2, confidence: '30', acq_date: '2026-12-31', acq_time: '1700' },
+  ];
+  const matched = PE.matchDualSatellite(viirsClusters, modisRows, 10);
+  // Low MODIS conf + ~10h gap MUST NOT be labeled High
+  assert.equal(matched[0].dualConfirmed, true);
+  assert.equal(matched[0].confidence, 'Medium');
+  assert.equal(matched[0].confidenceLabel, 'Dual-sat matched · Medium');
+  assert.equal(matched[0].maxModisConfidence, 33);
+  assert.ok(matched[0].timeGapHrs >= 9.9 && matched[0].timeGapHrs <= 10.1);
+  // High MODIS conf (>=60) + <=6h gap on same row -> High
+  assert.equal(matched[1].dualConfirmed, true);
+  assert.equal(matched[1].confidence, 'High');
+  assert.equal(matched[1].confidenceLabel, 'Dual-sat matched · High');
+  // Single satellite -> Low/Medium
+  assert.equal(matched[2].dualConfirmed, false);
+  assert.equal(matched[2].confidence, 'Low/Medium');
+  assert.equal(matched[2].confidenceLabel, 'Single-sat · Low/Medium');
+  assert.equal(matched[2].maxModisConfidence, null);
+  // Stale high-conf + fresh low-conf pair MUST stay Medium (not combined across rows)
+  assert.equal(matched[3].dualConfirmed, true);
+  assert.equal(matched[3].confidence, 'Medium');
+  assert.equal(matched[3].confidenceLabel, 'Dual-sat matched · Medium');
+  assert.equal(matched[3].timeGapHrs, 12);
+});
+
+test('6. windFromToDownwindDeg converts meteorological FROM bearing to downwind TO bearing', () => {
+  assert.equal(PE.windFromToDownwindDeg(330), 150); // NNW -> SSE
+  assert.equal(PE.windFromToDownwindDeg(0), 180);   // N -> S
+  assert.equal(PE.windFromToDownwindDeg(180), 0);   // S -> N
+  assert.equal(PE.windFromToDownwindDeg(90), 270);  // E -> W
+  assert.equal(PE.windFromToDownwindDeg(270), 90);  // W -> E
+});
+
+test('7. bearingDeg computes cardinal directions accurately', () => {
+  assert.ok(Math.abs(PE.bearingDeg(23.0, 86.0, 24.0, 86.0) - 0) < 0.2);
+  assert.ok(Math.abs(PE.bearingDeg(23.0, 86.0, 23.0, 87.0) - 90) < 0.2);
+  assert.ok(Math.abs(PE.bearingDeg(24.0, 86.0, 23.0, 86.0) - 180) < 0.2);
+});
+
+test('8. North wind (FROM 0 deg) smoke cone points SOUTH (180 deg) and contains southern point only', () => {
+  const cone = PE.buildSmokeCone(20.0, 80.0, 0, 5, 2); // length clamped to 10 km, downwind 180 (S)
+  assert.equal(cone.downwindDeg, 180);
+  assert.equal(cone.lengthKm, 10);
+  assert.equal(cone.polygon[0][0], cone.polygon[cone.polygon.length - 1][0]); // closed ring
+  assert.equal(PE.pointInPolygon(19.95, 80.0, cone.polygon), true);   // ~5.5 km due south -> inside
+  assert.equal(PE.pointInPolygon(20.05, 80.0, cone.polygon), false);  // ~5.5 km due north -> outside
+  assert.equal(PE.pointInPolygon(19.95, 80.20, cone.polygon), false); // far east -> outside
+});
+
+test('9. buildSmokeCone clamps lengthKm between 6 km and 25 km', () => {
+  const calm = PE.buildSmokeCone(23.75, 86.40, 330, 1.0, 2);
+  const gale = PE.buildSmokeCone(23.75, 86.40, 330, 30.0, 2);
+  assert.equal(calm.lengthKm, 6);
+  assert.equal(gale.lengthKm, 25);
+  assert.ok(calm.halfAngleDeg > gale.halfAngleDeg);
+});
+
+test('10. findAffectedReceptors returns only places inside cone sorted by distKm with ETA', () => {
+  const cone = PE.buildSmokeCone(20.0, 80.0, 0, 10, 2); // 20 km south
+  const places = [
+    { id: 1, name: 'Far South Clinic', type: 'clinic', lat: 19.89, lon: 80.0 }, // ~12.2 km S
+    { id: 2, name: 'Near South School', type: 'school', lat: 19.955, lon: 80.0 }, // ~5.0 km S
+    { id: 3, name: 'North Hospital', type: 'hospital', lat: 20.06, lon: 80.0 }, // upwind
+  ];
+  const affected = PE.findAffectedReceptors(cone, places, 20.0, 80.0, 10);
+  assert.equal(affected.length, 2);
+  assert.equal(affected[0].name, 'Near South School');
+  assert.equal(affected[1].name, 'Far South Clinic');
+  assert.ok(affected[0].etaMin < affected[1].etaMin);
+  assert.ok(affected[0].etaMin >= 25 && affected[0].etaMin <= 35);
+});
+
+test('11. scoreDetour scores clean route higher with lower exposure than route crossing cone', () => {
+  const cone = PE.buildSmokeCone(20.0, 80.0, 0, 10, 2); // south cone
+  const crossing = [
+    [19.95, 79.90],
+    [19.95, 79.98],
+    [19.95, 80.00],
+    [19.95, 80.02],
+    [19.95, 80.10],
+  ];
+  const clean = [
+    [20.05, 79.90],
+    [20.05, 80.00],
+    [20.05, 80.10],
+  ];
+  const sCross = PE.scoreDetour(crossing, cone, 1200, 10);
+  const sClean = PE.scoreDetour(clean, cone, 1500, 10);
+  assert.ok(sCross.exposurePts >= 2);
+  assert.ok(sCross.exposureMin > 0);
+  assert.equal(sClean.exposurePts, 0);
+  assert.equal(sClean.exposureMin, 0);
+  assert.ok(sClean.score > sCross.score);
+});
+
+test('12. matchNdmaAlerts matches regional keywords and returns empty array when none match', () => {
+  const alerts = [
+    { title: 'Dense fog warning in Haridwar, Uttarakhand' },
+    { title: 'Thunderstorm alert in Dhanbad district, Jharkhand' },
+  ];
+  assert.equal(PE.matchNdmaAlerts(alerts, ['dhanbad', 'jharkhand']).length, 1);
+  assert.equal(PE.matchNdmaAlerts(alerts, ['chennai', 'tamil nadu']).length, 0);
+  assert.equal(PE.matchNdmaAlerts([], ['dhanbad']).length, 0);
+});
+
+test('13. filterIndiaPolygon keeps India points and rejects Pakistan and Myanmar border points', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const geo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'india_boundary.geojson'), 'utf8'));
+  const ring = geo.features[0].geometry.coordinates[0];
+  const pts = [
+    { name: 'Dhanbad', latitude: 23.7543, longitude: 86.3962 },      // IN
+    { name: 'Chennai', latitude: 13.0827, longitude: 80.2707 },      // IN
+    { name: 'Lahore PK', latitude: 31.5204, longitude: 74.3587 },    // PK (outside)
+    { name: 'Karachi PK', latitude: 24.8607, longitude: 67.0011 },   // PK (outside)
+    { name: 'Mandalay MM', latitude: 21.9588, longitude: 96.0891 },  // MM (outside)
+    { name: 'Thimphu BT', latitude: 27.4728, longitude: 89.6390 },   // BT (outside)
+  ];
+  const kept = PE.filterIndiaPolygon(pts, ring);
+  assert.deepEqual(kept.map((p) => p.name), ['Dhanbad', 'Chennai']);
+});
+
+test('14. selectNearestCpcbStation picks closest valid over closer invalid and flags distant (>25 km) and truncated lists', () => {
+  const localStations = [
+    { name: 'Closer Stale', lat: 23.7580, lon: 86.4080, valid: false, aqi: null },
+    { name: 'Jorapokhar Valid', lat: 23.707909, lon: 86.41467, valid: true, aqi: 120 },
+    { name: 'Jamui Far Valid', lat: 24.929349, lon: 86.230977, valid: true, aqi: 180 },
+  ];
+  const localPick = PE.selectNearestCpcbStation(localStations, 23.7562, 86.4060, 25, { count: 3, total_matched: 3 });
+  assert.equal(localPick.station.name, 'Jorapokhar Valid');
+  assert.ok(localPick.distKm >= 5.4 && localPick.distKm <= 5.5, 'Expected ~5.44 km, got ' + localPick.distKm);
+  assert.equal(localPick.nearestStale.name, 'Closer Stale');
+  assert.equal(localPick.isDistant, false);
+  assert.equal(localPick.truncated, false);
+  assert.equal(localPick.warning, '');
+
+  const farOnly = [
+    { name: 'DFO Office Campus , Jamui - BSPCB', lat: 24.929349, lon: 86.230977, valid: true, aqi: 180 },
+  ];
+  const farPick = PE.selectNearestCpcbStation(farOnly, 23.7562, 86.4060, 25, { count: 100, total_matched: 598 });
+  assert.equal(farPick.station.name, 'DFO Office Campus , Jamui - BSPCB');
+  assert.equal(farPick.isDistant, true);
+  assert.equal(farPick.truncated, true);
+  assert.ok(farPick.distKm > 130, 'Expected >130 km, got ' + farPick.distKm);
+  assert.ok(farPick.warning.includes('Distant station'));
+  assert.ok(farPick.warning.includes('not local'));
+  assert.ok(farPick.warning.includes('partial list'));
+});
+
+console.log('');
+console.log(`Summary: ${passed} passed, ${failed} failed`);
+if (failed > 0) process.exit(1);

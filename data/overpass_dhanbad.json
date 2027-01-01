@@ -1,0 +1,2127 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2027-01-01T08:43:51Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4511445295,
+  "lat": 23.6068353,
+  "lon": 86.5529516,
+  "tags": {
+    "addr:street": "sh-8",
+    "amenity": "school",
+    "name": "Chelyama",
+    "name:en": "Chelyama",
+    "name:hi": "Chelyama"
+  }
+},
+{
+  "type": "node",
+  "id": 5266847681,
+  "lat": 23.8002444,
+  "lon": 86.4313187,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "military": "hospital",
+    "name": "ECHS Polyclinic",
+    "name:en": "ECHS Polyclinic",
+    "name:hi": "ECHS पॉलीक्लिनिक"
+  }
+},
+{
+  "type": "node",
+  "id": 5266943334,
+  "lat": 23.8014667,
+  "lon": 86.4290769,
+  "tags": {
+    "amenity": "school",
+    "name": "Jeevan Jyoti School for Special Children",
+    "name:en": "Jeevan Jyoti School for Special Children",
+    "name:hi": "जीवन ज्योति विद्यालय फॉर स्पेशल चिल्ड्रन"
+  }
+},
+{
+  "type": "node",
+  "id": 5266943534,
+  "lat": 23.8037688,
+  "lon": 86.4255807,
+  "tags": {
+    "amenity": "school",
+    "name": "Carmel School",
+    "name:en": "Carmel School",
+    "name:hi": "कार्मल विद्यालय"
+  }
+},
+{
+  "type": "node",
+  "id": 6265065003,
+  "lat": 23.7823854,
+  "lon": 86.4130239,
+  "tags": {
+    "addr:city": "dhanbad",
+    "addr:postcode": "826001",
+    "addr:street": "Jharia Road",
+    "amenity": "school",
+    "name": "rajkamal saraswati vidhya mandir school",
+    "operator": "laxmi chand",
+    "religion": "hindu"
+  }
+},
+{
+  "type": "node",
+  "id": 7011205827,
+  "lat": 23.8335769,
+  "lon": 86.5176518,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Upper Bazar Govindpur",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Om Sai Hospital and Research Centre",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011205839,
+  "lat": 23.8119403,
+  "lon": 86.4583911,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Saraidhela , Main Road",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Health Care Centre, Dhanbad",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011205868,
+  "lat": 23.8030263,
+  "lon": 86.4356687,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Luby Road, Circular Road, Ground",
+    "addr:postcode": "826003",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Geetasri Clinic",
+    "name:sat": "ᱜᱤᱛᱟ ᱥᱨᱤ ᱠᱞᱤᱱᱤᱠ",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011205882,
+  "lat": 23.7836844,
+  "lon": 86.4214504,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Jora Phatak Road, Opposite Chota Gurudwara",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Patliputra Multi Speciality Hospital",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011463978,
+  "lat": 23.7914352,
+  "lon": 86.4209354,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Everest Building, Naya Bazar",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Namdhari Hospital and Research Center",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011534548,
+  "lat": 23.8084165,
+  "lon": 86.4623219,
+  "tags": {
+    "addr:district": "Hazaribag",
+    "addr:full": "Patliputra Medical College, BCCL Township",
+    "addr:postcode": "825301",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "healthcare:speciality": "multi speciality",
+    "name": "Patliputra Medical College and Hospital",
+    "operator:type": "government",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011713154,
+  "lat": 23.7892534,
+  "lon": 86.4160779,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Katras Road, Super Market",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Dhanbad Nursing Home Pvt Ltd",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011755934,
+  "lat": 23.7849816,
+  "lon": 86.4207074,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Telephone Exchange Road",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "R.C. Hazra Memeorial Hospital",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011788902,
+  "lat": 23.8211249,
+  "lon": 86.4142352,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Baramuri, Bishnupur Polytechnic",
+    "addr:postcode": "828130",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Asarfi Hospital Pvt Ltd",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011789083,
+  "lat": 23.8019059,
+  "lon": 86.4338563,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Manoram Nagar Luby Circular Road",
+    "addr:postcode": "828205",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Raj Priya Clinic",
+    "name:sat": "ᱨᱟᱡᱽ ᱯᱨᱤᱭᱟ ᱠᱞᱤᱱᱤᱠ",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011865219,
+  "lat": 23.7882330,
+  "lon": 86.4123081,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Katras Road",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Suyash Clinic",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011865246,
+  "lat": 23.7991555,
+  "lon": 86.2990075,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Rani Bazar,Katrasgarh,Dhanwad",
+    "addr:postcode": "828113",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Shree Krishna Matri Sadan",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7012050284,
+  "lat": 23.8002120,
+  "lon": 86.4272486,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Bekar Bandh, , Near Lake",
+    "addr:postcode": "828205",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Nav Jeevan Clinic",
+    "name:sat": "ᱱᱚᱵᱽ ᱡᱤᱵᱚᱱ ᱠᱞᱤᱱᱤᱠ",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7012054499,
+  "lat": 23.8760421,
+  "lon": 86.3291448,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Katrasgarh",
+    "addr:postcode": "828113",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Choudhary Nursing Home",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7012119942,
+  "lat": 23.7837139,
+  "lon": 86.4213096,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Sachdeva Bhawan Jora Fatak Road",
+    "addr:postcode": "828128",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Raj Clinic Research Center",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7012907933,
+  "lat": 23.8058251,
+  "lon": 86.4311063,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Near City Centre, Hirak Road,Bartand",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Asian Dwarkadas Jalan Super Speciality Hospital",
+    "source": "OpenGovernmentData",
+    "website": "asiandhanbad.com"
+  }
+},
+{
+  "type": "node",
+  "id": 7012931812,
+  "lat": 23.8275973,
+  "lon": 86.5226135,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Govindpur Dhanbd",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Yaslok Hospital",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7012931817,
+  "lat": 23.7837336,
+  "lon": 86.4219633,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Jorafatak Roaf",
+    "addr:postcode": "828128",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Shakti Nursing Home",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7012993329,
+  "lat": 23.7952234,
+  "lon": 86.4376241,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "H.E.School Road,Hirapur",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Ashirvad Nursing Home",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7013009225,
+  "lat": 23.8008274,
+  "lon": 86.4348494,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Kasturba Nagar, L.C. Road, Hirapur",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Upahar Clinic",
+    "name:sat": "ᱩᱯᱦᱟᱨ ᱠᱞᱤᱱᱤᱠ",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7013140191,
+  "lat": 23.7385013,
+  "lon": 86.4170382,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dharamshala Road , Jharia",
+    "addr:postcode": "828111",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Matri Sadan",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7015094945,
+  "lat": 23.8123903,
+  "lon": 86.4578039,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Main Road, Saraidhela",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Pragati Medical and Research Centre",
+    "name:sat": "ᱯᱨᱚᱜᱚᱛᱤ ᱢᱮᱰᱤᱠᱟᱞ ᱟᱨ ᱨᱤᱥᱟᱨᱪ ᱥᱮᱱᱴᱚᱨ",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7015232721,
+  "lat": 23.8332015,
+  "lon": 86.4303929,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Hirak Point,Memcomore Po-Nag Nagar",
+    "addr:postcode": "826004",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Sarwamangal Nursing Home",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7015262932,
+  "lat": 23.7809956,
+  "lon": 86.4152907,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Near Central Bank",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Sanjeevani Nursing Home, Dhanbad",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7121616458,
+  "lat": 23.7608294,
+  "lon": 86.5701522,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Near Chhota Ambana Raiway Station, Ambana, Barambana",
+    "addr:postcode": "828201",
+    "addr:state": "Jharkhand",
+    "addr:subdistrict": "Nirsa-Cum-Chirkunda",
+    "amenity": "hospital",
+    "name": "Government Hospital,Ambana",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7121616483,
+  "lat": 23.7994298,
+  "lon": 86.4347531,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Near Dhanbad Prison, Dhanbad , Kasturba Nagar",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "addr:subdistrict": "Dhanbad-Cum-Kenduadih-Cum-Jagata",
+    "amenity": "hospital",
+    "name": "Sadar Hospital,Dhanbad",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7121616489,
+  "lat": 23.8103239,
+  "lon": 86.4639425,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Near BCCL Petrol Pump, Saraidhella, Kusum vihar",
+    "addr:postcode": "826004",
+    "addr:state": "Jharkhand",
+    "addr:subdistrict": "Dhanbad-Cum-Kenduadih-Cum-Jagata",
+    "amenity": "hospital",
+    "name": "Patliputra Medical College Hospital",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7121616518,
+  "lat": 23.8641277,
+  "lon": 86.2910696,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Near Allahabad Bank, Dhanbad, Rowam",
+    "addr:postcode": "828113",
+    "addr:state": "Jharkhand",
+    "addr:subdistrict": "Topchanchi",
+    "amenity": "hospital",
+    "contact:phone": "3262482415",
+    "name": "Government Hospital,Rowam",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7127611470,
+  "lat": 23.7799390,
+  "lon": 86.4173190,
+  "tags": {
+    "addr:district": "Ramgarh",
+    "addr:full": "Dhanbad, Shakti Mandir Road",
+    "addr:postcode": "828106",
+    "addr:state": "Jharkhand",
+    "addr:subdistrict": "Patratu",
+    "amenity": "hospital",
+    "name": "Raj Nursing Home - Private",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7127611484,
+  "lat": 23.7798443,
+  "lon": 86.2419911,
+  "tags": {
+    "addr:district": "Pakaur",
+    "addr:full": "Maheshpur, Kharkharee",
+    "addr:postcode": "828125",
+    "addr:state": "Jharkhand",
+    "addr:subdistrict": "Maheshpur",
+    "amenity": "hospital",
+    "name": "Government Hospital ,Kharkharee",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478535,
+  "lat": 23.8206800,
+  "lon": 86.2797420,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Shyamdih, Katras Bazar",
+    "addr:postcode": "828113",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Sanjivani Nursing Home",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478537,
+  "lat": 23.8202251,
+  "lon": 86.3617001,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Babua Kalan",
+    "addr:postcode": "828105",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Nikhil Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478538,
+  "lat": 23.8128359,
+  "lon": 86.4500833,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Lohar Kulli, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "JIMS Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478539,
+  "lat": 23.8052310,
+  "lon": 86.4336670,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Luby Circular Road, Dhanbad",
+    "addr:postcode": "834001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "GeetaSri Retina Institute Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478541,
+  "lat": 23.7885855,
+  "lon": 86.4422182,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Binod Nagar, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Government Leprosy Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478542,
+  "lat": 23.7838090,
+  "lon": 86.4199245,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Dr. U N Sahana Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478543,
+  "lat": 23.8338427,
+  "lon": 86.5169324,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Chati Gobindpur",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Dr. U L Vishwakarma Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478544,
+  "lat": 23.7825878,
+  "lon": 86.4152316,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Shastri Nagar, Dhaunsar",
+    "addr:postcode": "828106",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Healthworld Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478545,
+  "lat": 23.8066380,
+  "lon": 86.4333180,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Sardar Patel Nagar, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Sharda Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478547,
+  "lat": 23.7829105,
+  "lon": 86.4147445,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Ashok Nagar, Shastri Nagar, Dhanbad",
+    "addr:postcode": "828106",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "ASG Eye Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478548,
+  "lat": 23.8319485,
+  "lon": 86.5233535,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Gobindpur",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Healmax Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478549,
+  "lat": 23.8204740,
+  "lon": 86.2778943,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Shamdih",
+    "addr:postcode": "828125",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Shri Ram Sharma Nursing Home",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478550,
+  "lat": 23.8387486,
+  "lon": 86.5193838,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Gobindpur, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Pritam Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478552,
+  "lat": 23.7971796,
+  "lon": 86.4412119,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Gyan Mukherjee Road, Hirapur, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Genessis Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478554,
+  "lat": 23.8742389,
+  "lon": 86.3324501,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "G. T. Road, Rajganj Market, Dhanbad",
+    "addr:postcode": "828113",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Aarogya Nursing Home",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478555,
+  "lat": 23.8220493,
+  "lon": 86.4697724,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Savitri Surgicare & Maternity Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478556,
+  "lat": 23.7815617,
+  "lon": 86.4194974,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Joraphatak Road, Dhanbad",
+    "addr:postcode": "828106",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Popular Nursing Home",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478558,
+  "lat": 23.8525520,
+  "lon": 86.4227343,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Barwadda, Dhanbad",
+    "addr:postcode": "826004",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Sunrise Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478559,
+  "lat": 23.7973278,
+  "lon": 86.4411310,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Gyan Mukherjee Road, Hirapur, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Maruti Nursing Home",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478560,
+  "lat": 23.8063580,
+  "lon": 86.4332630,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Sardar Patel Nagar, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Kailash Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478561,
+  "lat": 23.7941950,
+  "lon": 86.4430667,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Pandey Muhalla, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Gope Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478562,
+  "lat": 23.8163357,
+  "lon": 86.4503234,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Lohar Kulli, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Shwet Shree Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478563,
+  "lat": 23.8315755,
+  "lon": 86.5230580,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Govindpur, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Krishna Poly Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478564,
+  "lat": 23.8743565,
+  "lon": 86.3325219,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Kanagarha",
+    "addr:postcode": "828113",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Sanjeevni Nursing Home",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478567,
+  "lat": 23.8354818,
+  "lon": 86.5139641,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Amarpur, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Mokim Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478568,
+  "lat": 23.8130931,
+  "lon": 86.4599859,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dhanbad",
+    "addr:postcode": "826005",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Anand Cure & Care Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478569,
+  "lat": 23.8358029,
+  "lon": 86.5128266,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Amarpur, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Dr. H. Rahman Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478570,
+  "lat": 23.8162311,
+  "lon": 86.4620368,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Shanti Colony, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Dr. A K Thakur's ENT Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478572,
+  "lat": 23.8116497,
+  "lon": 86.4329678,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Hans Vihar Colony, Dhaiya, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Dr. NK Verma Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478574,
+  "lat": 23.8187769,
+  "lon": 86.4677040,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Saraidhel Road, Shanti Colony, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Maa Shyama Clinic",
+    "name:sat": "ᱢᱟᱸ ᱥᱭᱟᱢᱟ ᱠᱞᱤᱱᱤᱠ",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478575,
+  "lat": 23.8163602,
+  "lon": 86.4505675,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Lohar Kulli, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Rohit Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478576,
+  "lat": 23.6873200,
+  "lon": 86.4225590,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dhanbad Sindri Road, Nunudih, Gopal Mansion, Pathardih",
+    "addr:postcode": "828119",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Sai Seva Sadan Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478577,
+  "lat": 23.8063619,
+  "lon": 86.4656444,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dhanbad",
+    "addr:postcode": "826005",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Koyla Nagar Hospital",
+    "name:sat": "ᱠᱚᱭᱞᱟ ᱱᱚᱜᱚᱨ ᱦᱟᱥᱯᱟᱛᱟᱞ",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478578,
+  "lat": 23.8205040,
+  "lon": 86.4729680,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Saraidhela Road, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Vardaan Hospital",
+    "name:sat": "ᱵᱚᱨᱫᱟᱱ ᱦᱟᱥᱯᱟᱛᱟᱞ",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478579,
+  "lat": 23.8212766,
+  "lon": 86.4702596,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Sahayogi Nagar, Saraidhella",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Balajee Children Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478580,
+  "lat": 23.8154586,
+  "lon": 86.4632767,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Shanti Colony, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Sri Jagannath Health Care",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478581,
+  "lat": 23.6850627,
+  "lon": 86.3992253,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Bhowra, Pathardih",
+    "addr:postcode": "828302",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Bhowra Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478582,
+  "lat": 23.8331633,
+  "lon": 86.4297951,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Hirak Point, Dhanbad",
+    "addr:postcode": "826004",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Kasturba Seva Sadan Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478585,
+  "lat": 23.8152150,
+  "lon": 86.4675080,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Shakti Vihar Colony, Saraidhella, Kola Kusma Road, Chanakya Nagar, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Srishti Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478586,
+  "lat": 23.6695620,
+  "lon": 86.4249080,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Sudamdih, Dhanbad",
+    "addr:postcode": "828126",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Sudamdih Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478587,
+  "lat": 23.8148571,
+  "lon": 86.4623979,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Shanti Colony, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "check_date": "2025-05-27",
+    "healthcare": "hospital",
+    "name": "Tara Nursing Home",
+    "name:sat": "ᱛᱟᱨᱟ ᱱᱟᱨᱥᱤᱝ ᱚᱲᱟᱜ",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478588,
+  "lat": 23.8338280,
+  "lon": 86.5094030,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Gobindpur",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Mayalok Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478589,
+  "lat": 23.8485632,
+  "lon": 86.5223204,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Khudia",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Birsa Munda Hospital and Research Centre",
+    "name:etymology:wikidata": "Q2721975",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478592,
+  "lat": 23.8055536,
+  "lon": 86.4332954,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Luby Circle Road",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "New Shree Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478594,
+  "lat": 23.8714063,
+  "lon": 86.3452860,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Rajganj",
+    "addr:postcode": "828105",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Sanjivni Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478595,
+  "lat": 23.8686277,
+  "lon": 86.3574421,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Grand Trunk Road, Rajganj",
+    "addr:postcode": "828104",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Sri Sai Baba Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478596,
+  "lat": 23.8309622,
+  "lon": 86.4427526,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Satyam Nagar, Dhanbad",
+    "addr:postcode": "826004",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Shivam Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478598,
+  "lat": 23.8319781,
+  "lon": 86.5207587,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Govindpur, Baliapur, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Dr. B.K.Tewari Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478599,
+  "lat": 23.8335000,
+  "lon": 86.4322480,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Satyam Nagar, Susnilewa",
+    "addr:postcode": "826004",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Shree Ram Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478600,
+  "lat": 23.5770000,
+  "lon": 86.3605880,
+  "tags": {
+    "addr:district": "Bokaro",
+    "addr:full": "Chandankiyari",
+    "addr:postcode": "828134",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Capital Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478601,
+  "lat": 23.8090826,
+  "lon": 86.4326903,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Khushi Skin Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478602,
+  "lat": 23.8342986,
+  "lon": 86.5179603,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Gobindpur, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Vishwakarma Polyclinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478603,
+  "lat": 23.8154945,
+  "lon": 86.4626265,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Saraidhela Road, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Roopshri Clinic",
+    "name:sat": "ᱨᱩᱯᱥᱽᱨᱤ ᱠᱞᱤᱱᱤᱠ",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478604,
+  "lat": 23.7851556,
+  "lon": 86.4211304,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "SSLNT Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478605,
+  "lat": 23.8050644,
+  "lon": 86.4726128,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Kalimandir Road, Kusum Vihar, Murli Nagar",
+    "addr:postcode": "826005",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Eye Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478606,
+  "lat": 23.8055694,
+  "lon": 86.4298582,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Bartand, Jharudih, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Sanjay Chaudhry Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478610,
+  "lat": 23.7027369,
+  "lon": 86.4401859,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Tisra",
+    "addr:postcode": "828115",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Jeenagora BCCL Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478611,
+  "lat": 23.8212185,
+  "lon": 86.2904581,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Nichitpur",
+    "addr:postcode": "828113",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Nichitpur Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478612,
+  "lat": 23.8198115,
+  "lon": 86.4692724,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Chanakya Nagar, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Sneha Clinic",
+    "name:sat": "ᱥᱱᱮᱦᱟ ᱠᱞᱤᱱᱤᱠ",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478614,
+  "lat": 23.8143573,
+  "lon": 86.4561081,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Karmik Nagar, Dhanbad",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Prasad Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478616,
+  "lat": 23.8422642,
+  "lon": 86.4946134,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Jialgara, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Nirmala General and Leprosy Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478617,
+  "lat": 23.8342122,
+  "lon": 86.5164221,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Gobindpur, Dhanbad",
+    "addr:postcode": "828109",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Vishwakarma Polyclinic and X Ray House",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478618,
+  "lat": 23.8055256,
+  "lon": 86.4298939,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Bartand, Jharudih, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Akriti Orthopaedic & Research Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478619,
+  "lat": 23.8078197,
+  "lon": 86.4339209,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Sardar Patel Nagar, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Dhanvantri Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478620,
+  "lat": 23.8065162,
+  "lon": 86.3798830,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Tetulmari Road, Bhuli, Dhanbad",
+    "addr:postcode": "828105",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Ambagan Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478621,
+  "lat": 23.8332978,
+  "lon": 86.4309164,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Satyam Nagar, Susnilewa",
+    "addr:postcode": "826004",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Asarfi Hospital Limited",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478622,
+  "lat": 23.8188956,
+  "lon": 86.4690153,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Nilanchal Colony, Saraidhella",
+    "addr:postcode": "828127",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Cohema Care Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478623,
+  "lat": 23.8048080,
+  "lon": 86.4720920,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Kusum Vihar, Koyla Nagar, Dhanbad",
+    "addr:postcode": "826005",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Ray Chaudhuri Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478625,
+  "lat": 23.8125867,
+  "lon": 86.4324083,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Dhaiya, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Momentum Speciality Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478626,
+  "lat": 23.8682368,
+  "lon": 86.3561579,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Karitanr",
+    "addr:postcode": "828104",
+    "addr:state": "Jharkhand",
+    "amenity": "hospital",
+    "name": "Om Sai Hospital, Domanpur More",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478627,
+  "lat": 23.8079170,
+  "lon": 86.4339275,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Sardar Patel Nagar, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "name": "Dr. G.N. Singh Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7676478628,
+  "lat": 23.8018543,
+  "lon": 86.4443011,
+  "tags": {
+    "addr:district": "Dhanbad",
+    "addr:full": "Hirapur, Dhanbad",
+    "addr:postcode": "826001",
+    "addr:state": "Jharkhand",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Ritu Health Clinic",
+    "name:sat": "ᱨᱤᱛᱩ ᱦᱮᱞᱛᱷ ᱠᱞᱤᱱᱤᱠ",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7698539883,
+  "lat": 23.7911793,
+  "lon": 86.2277142,
+  "tags": {
+    "addr:postcode": "828306",
+    "addr:street": "Main Road Barora",
+    "amenity": "school",
+    "fixme": "add ISCED level",
+    "name": "Government Secondary School",
+    "operator": "Jharkhand Government",
+    "operator:type": "government"
+  }
+},
+{
+  "type": "node",
+  "id": 7698561443,
+  "lat": 23.7937593,
+  "lon": 86.2254229,
+  "tags": {
+    "addr:postcode": "828306",
+    "addr:street": "Main Road Barora",
+    "amenity": "school",
+    "fixme": "add ISCED level",
+    "name": "Brisa Muda High School"
+  }
+},
+{
+  "type": "node",
+  "id": 7698605364,
+  "lat": 23.8127756,
+  "lon": 86.2371058,
+  "tags": {
+    "addr:postcode": "828306",
+    "addr:street": "Muraidih",
+    "amenity": "school",
+    "name": "DAV Public School, Barora",
+    "operator": "DAV College Managing Committee, BCCL",
+    "operator:type": "private",
+    "website": "http://davbarora.in/"
+  }
+},
+{
+  "type": "node",
+  "id": 7944596237,
+  "lat": 23.7831153,
+  "lon": 86.3595150,
+  "tags": {
+    "amenity": "school",
+    "name": "Indira Gandhi School",
+    "name:etymology:wikidata": "Q1149",
+    "operator:type": "private"
+  }
+},
+{
+  "type": "node",
+  "id": 9774092661,
+  "lat": 23.8132432,
+  "lon": 86.4597219,
+  "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Dr. Punam Ojha Clinic",
+    "name:sat": "ᱰᱨ. ᱯᱩᱱᱚᱢ ᱳᱡᱷᱟ ᱠᱞᱤᱱᱤᱠ"
+  }
+},
+{
+  "type": "node",
+  "id": 9840290125,
+  "lat": 23.8211490,
+  "lon": 86.4894727,
+  "tags": {
+    "amenity": "school",
+    "name": "Dhanbad Public School",
+    "name:sat": "ᱫᱷᱟᱱᱵᱟᱫᱽ ᱯᱟᱵᱞᱤᱠ ᱟᱥᱲᱟ"
+  }
+},
+{
+  "type": "node",
+  "id": 11398453035,
+  "lat": 23.8017504,
+  "lon": 86.4445219,
+  "tags": {
+    "addr:city": "Dhanbad",
+    "addr:district": "Dhanbad",
+    "addr:housenumber": "Bhawani Suryatoran Appartments",
+    "addr:postcode": "826001",
+    "addr:street": "JC Mallick Road",
+    "amenity": "hospital",
+    "emergency": "no",
+    "healthcare": "hospital",
+    "healthcare:speciality": "dentist",
+    "name": "D'S Dental Clinic",
+    "operator": "Dr Debleena Shit (Paul)",
+    "operator:type": "private"
+  }
+},
+{
+  "type": "node",
+  "id": 12866731261,
+  "lat": 23.8044343,
+  "lon": 86.4665416,
+  "tags": {
+    "amenity": "school",
+    "name": "DAV Public Koyla Nagar"
+  }
+},
+{
+  "type": "node",
+  "id": 13833494278,
+  "lat": 23.6748967,
+  "lon": 86.4885640,
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "grades": "1-12",
+    "name": "Saraswati Vidya Mandir"
+  }
+},
+{
+  "type": "node",
+  "id": 13833578608,
+  "lat": 23.6734835,
+  "lon": 86.4890276,
+  "tags": {
+    "amenity": "school",
+    "education": "school"
+  }
+},
+{
+  "type": "node",
+  "id": 13833631218,
+  "lat": 23.6705316,
+  "lon": 86.4868364,
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "De Nobili School",
+    "operator": "Founder of the Society of Jesus"
+  }
+},
+{
+  "type": "way",
+  "id": 425312825,
+  "center": {
+    "lat": 23.8031637,
+    "lon": 86.2791303
+  },
+  "nodes": [
+    4246239790,
+    4246239791,
+    4246239792,
+    4246239793,
+    4246239790
+  ],
+  "tags": {
+    "amenity": "hospital"
+  }
+},
+{
+  "type": "way",
+  "id": 517026185,
+  "center": {
+    "lat": 23.8118816,
+    "lon": 86.4389134
+  },
+  "nodes": [
+    5046281692,
+    5046281693,
+    5046281694,
+    5046281695,
+    5046281692
+  ],
+  "tags": {
+    "amenity": "hospital",
+    "name": "ISM Health Center"
+  }
+},
+{
+  "type": "way",
+  "id": 544997275,
+  "center": {
+    "lat": 23.7923338,
+    "lon": 86.4359265
+  },
+  "nodes": [
+    5267795646,
+    5267795647,
+    5267795648,
+    5267795649,
+    5267795650,
+    5267795651,
+    5267795652,
+    5267795653,
+    5267795646
+  ],
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Divisonal Hospital",
+    "name:en": "Divisonal Hospital",
+    "name:hi": "डिवीजनल अस्पताल"
+  }
+},
+{
+  "type": "way",
+  "id": 544997287,
+  "center": {
+    "lat": 23.7890641,
+    "lon": 86.4545179
+  },
+  "nodes": [
+    5267796041,
+    5267796042,
+    5267796043,
+    5267796044,
+    5267796045,
+    9322309415,
+    5267796047,
+    5267796048,
+    5267796049,
+    5267796050,
+    5267796051,
+    5267796052,
+    5267796053,
+    5267796054,
+    5267796055,
+    5267796056,
+    5267796057,
+    5267796058,
+    5267796059,
+    5267796060,
+    5267796039,
+    5267796061,
+    5267796041
+  ],
+  "tags": {
+    "access": "private",
+    "amenity": "school",
+    "barrier": "fence",
+    "name": "Kendriya Vidyalaya",
+    "name:en": "Kendriya Vidyalaya",
+    "name:hi": "केन्द्रीय विद्यालय"
+  }
+},
+{
+  "type": "way",
+  "id": 800353320,
+  "center": {
+    "lat": 23.8042434,
+    "lon": 86.4657638
+  },
+  "nodes": [
+    7485029082,
+    7485029083,
+    7485029084,
+    7485089685,
+    7485089686,
+    7485089687,
+    7485089688,
+    7485089689,
+    7485089690,
+    7485089691,
+    7485089692,
+    7485089693,
+    7485089694,
+    7485089695,
+    7485089696,
+    7485089697,
+    7485089698,
+    7485089699,
+    7485029082
+  ],
+  "tags": {
+    "amenity": "school",
+    "name": "D.A.V. Public School, Koylanagar, Dhanbad."
+  }
+},
+{
+  "type": "way",
+  "id": 825641829,
+  "center": {
+    "lat": 23.7757724,
+    "lon": 86.3548335
+  },
+  "nodes": [
+    7709094051,
+    7709094052,
+    7709094053,
+    7709094054,
+    7709094055,
+    7709094056,
+    7709094057,
+    7709094058,
+    7709094059,
+    7709094060,
+    7709094061,
+    7709094062,
+    7709094063,
+    7709094064,
+    7709094065,
+    7709094066,
+    7709094051
+  ],
+  "tags": {
+    "amenity": "school",
+    "amenity_1": "school",
+    "name": "Basudev Gandhi Smriti High School, Loyabad",
+    "operator:type": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 825700046,
+  "center": {
+    "lat": 23.7123725,
+    "lon": 86.4130336
+  },
+  "nodes": [
+    7709452525,
+    7709452524,
+    7709452523,
+    7709452522,
+    7709452525
+  ],
+  "tags": {
+    "amenity": "hospital"
+  }
+},
+{
+  "type": "way",
+  "id": 827069829,
+  "center": {
+    "lat": 23.7733768,
+    "lon": 86.3313082
+  },
+  "nodes": [
+    7721643756,
+    7721643757,
+    7721643758,
+    7721643759,
+    7721643760,
+    7721643761,
+    7721643762,
+    7721643763,
+    7721643764,
+    7721643765,
+    7721643766,
+    7721643767,
+    7721643756
+  ],
+  "tags": {
+    "amenity": "school",
+    "name": "Shahid Shakti Nath Mahato Smarak High School, Azad Sijua"
+  }
+},
+{
+  "type": "way",
+  "id": 894220628,
+  "center": {
+    "lat": 23.7426447,
+    "lon": 86.4174417
+  },
+  "nodes": [
+    8311202941,
+    8311202942,
+    8311202943,
+    8311202944,
+    8311202941
+  ],
+  "tags": {
+    "addr:city": "Jharia",
+    "addr:postcode": "828111",
+    "addr:street": "Sabji Patti road",
+    "amenity": "hospital",
+    "emergency": "yes",
+    "healthcare": "hospital",
+    "healthcare:speciality": "general",
+    "name": "Life line hospital"
+  }
+},
+{
+  "type": "way",
+  "id": 894223025,
+  "center": {
+    "lat": 23.7431615,
+    "lon": 86.4127917
+  },
+  "nodes": [
+    8311243162,
+    8311243163,
+    8311243164,
+    8311243165,
+    8311243166,
+    8311243167,
+    8311243162
+  ],
+  "tags": {
+    "amenity": "school",
+    "name": "Anand Bhavan and school"
+  }
+},
+{
+  "type": "way",
+  "id": 894225043,
+  "center": {
+    "lat": 23.7439548,
+    "lon": 86.4097338
+  },
+  "nodes": [
+    8311243667,
+    8311243668,
+    8311243669,
+    8311243670,
+    8311243667
+  ],
+  "tags": {
+    "addr:city": "Jharia",
+    "addr:postcode": "828111",
+    "addr:street": "sindri road,jharia",
+    "amenity": "school",
+    "fixme": "isced:level (approximated from name)",
+    "grades": "0-2",
+    "isced:level": "2",
+    "name": "Kids Graden Secondary School"
+  }
+},
+{
+  "type": "way",
+  "id": 894226426,
+  "center": {
+    "lat": 23.7523219,
+    "lon": 86.4130232
+  },
+  "nodes": [
+    8311265127,
+    8311265128,
+    8311265129,
+    8311265130,
+    8311265131,
+    8311265132,
+    8311265133,
+    8311265134,
+    8311265135,
+    8311265136,
+    8311265138,
+    8311265139,
+    8311265140,
+    8311265141,
+    8311265127
+  ],
+  "tags": {
+    "amenity": "school",
+    "fixme": "isced:level (approximated from name)",
+    "isced:level": "3",
+    "name": "RSP College"
+  }
+},
+{
+  "type": "way",
+  "id": 1072375871,
+  "center": {
+    "lat": 23.8263652,
+    "lon": 86.5064929
+  },
+  "nodes": [
+    9839368142,
+    9839368143,
+    9839368144,
+    9839368145,
+    9839368146,
+    9839368147,
+    9839368148,
+    9839368149,
+    9839368142
+  ],
+  "tags": {
+    "amenity": "school",
+    "name": "Credo World School Dhanbad",
+    "name:sat": "ᱠᱨᱮᱰᱳ ᱫᱤᱥᱚᱢ ᱟᱥᱲᱟ ᱫᱷᱟᱱᱵᱟᱫᱽ"
+  }
+}
+
+  ]
+}
