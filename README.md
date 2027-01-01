@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo/logo-dark.png" alt="SkySentra logo" width="220" />
+</p>
+
 # SkySentra
 
 **See the smoke before it reaches you.**
