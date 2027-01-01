@@ -1,0 +1,845 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2027-01-01T11:46:46Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 6993952257,
+  "lat": 29.6850294,
+  "lon": 75.5751550,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Tohana Road, Opposite State Bank Of India, Ratia",
+    "addr:postcode": "125051",
+    "addr:state": "Haryana",
+    "amenity": "clinic",
+    "name": "Goel Nursing Home, Rsby",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 6993968764,
+  "lat": 29.7079338,
+  "lon": 75.9081741,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Medical Enclave, Opposite Municipal Committee, Chandigarh Road, Tohana ( ) Hr",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "hospital",
+    "name": "Shalini Surgical and Maternity Hospital",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 6997700254,
+  "lat": 29.7053641,
+  "lon": 75.9074512,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "New Sabji Mandi Barwala, Opp, Hisar - Tohana Road, Tohana",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "addr:subdistrict": "Tohana",
+    "amenity": "hospital",
+    "description": "Civil Hospital",
+    "name": "Civil Hospital, Barwala",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7001653134,
+  "lat": 29.7083886,
+  "lon": 75.9076772,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Medical Enclave, Tohana",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "hospital",
+    "name": "Rajan Eye and Heart Care Center",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7007346651,
+  "lat": 29.7068703,
+  "lon": 75.9050184,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Ratia Road, Kainchi Chowk, Tohana",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "hospital",
+    "name": "Mehta Eye and General Hospital",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7007346656,
+  "lat": 29.7202348,
+  "lon": 75.9055951,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Tohana",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "hospital",
+    "name": "Sangam Charitable Hospital",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7007350054,
+  "lat": 29.7079722,
+  "lon": 75.9075692,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Medical Enclave, Tohana",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "hospital",
+    "name": "Arora Hospital",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7008343528,
+  "lat": 29.7040867,
+  "lon": 75.9070007,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Tohana",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "hospital",
+    "name": "Garg Ortho and Medicare Centre",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7010381998,
+  "lat": 29.7075523,
+  "lon": 75.9035171,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Ratia Road ,Tohana",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "clinic",
+    "name": "Kalyani Nursing Home, Fatehabad",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7010747044,
+  "lat": 29.7168447,
+  "lon": 75.9009694,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Ram Nagar,Main Road Bhatia Nagar, Tohana",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "clinic",
+    "name": "Bhatia Nursing Home",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7011009442,
+  "lat": 29.7213989,
+  "lon": 75.9009247,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "H. No.7-8, Model Town,Near Bus Stand",
+    "addr:postcode": "125050",
+    "addr:state": "Haryana",
+    "amenity": "hospital",
+    "name": "Eye Q Super Speciality Eye Hospitals, Fatehabad",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7153345539,
+  "lat": 29.9533740,
+  "lon": 75.9708690,
+  "tags": {
+    "addr:block": "Moonak",
+    "addr:district": "Sangrur",
+    "addr:full": "near bus stand",
+    "addr:postcode": "148035",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "description": "Dispensaries",
+    "health_facility:type": "dispensary",
+    "healthcare": "centre",
+    "name": "Dispensary Shadi Hari",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7153345570,
+  "lat": 29.8219225,
+  "lon": 75.8799922,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "near ITI moonak",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "addr:subdistrict": "Moonak",
+    "amenity": "hospital",
+    "contact:phone": "1676276382",
+    "description": "Sub-District Hospital",
+    "name": "SDH Moonak",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7153345578,
+  "lat": 29.9414506,
+  "lon": 75.8079972,
+  "tags": {
+    "addr:block": "Moonak",
+    "addr:district": "Sangrur",
+    "addr:full": "near bus stand, lehra",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "contact:phone": "1676272700",
+    "description": "Civil Hospital",
+    "name": "Civil Hospital, Lehra-Gaga",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7168696274,
+  "lat": 29.7467358,
+  "lon": 75.8297895,
+  "tags": {
+    "addr:district": "Fatehabad",
+    "addr:full": "Gurdwara Sahib",
+    "addr:postcode": "125120",
+    "addr:state": "Haryana",
+    "amenity": "hospital",
+    "description": "Government Hospital",
+    "name": "Government Hospital Mamu Pur",
+    "source": "OpenGovernmentData"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129773,
+  "lat": 29.8624200,
+  "lon": 75.6894730,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Arjun Nursing Home",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129775,
+  "lat": 29.8659651,
+  "lon": 75.6941506,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Maakha Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129800,
+  "lat": 29.8613060,
+  "lon": 75.6901460,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Monga Health Care",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129801,
+  "lat": 29.8298440,
+  "lon": 75.6470950,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Dharampura",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Grameen Ayurved Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129814,
+  "lat": 29.8727391,
+  "lon": 75.6978979,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Garg Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129817,
+  "lat": 29.8742276,
+  "lon": 75.6927866,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Sani Eye Care Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129837,
+  "lat": 29.8726687,
+  "lon": 75.6978127,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "JBM Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129838,
+  "lat": 29.8258098,
+  "lon": 75.6468729,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Dharampura",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Bawa Dental Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129847,
+  "lat": 29.8700560,
+  "lon": 75.6969371,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Yash Nursing Home",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129849,
+  "lat": 29.9057910,
+  "lon": 75.6155940,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Datewas",
+    "addr:postcode": "151502",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Government Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129852,
+  "lat": 29.8722800,
+  "lon": 75.6969280,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bahadarpur, Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Saini Eye Care Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7861129854,
+  "lat": 29.8651709,
+  "lon": 75.6934818,
+  "tags": {
+    "addr:district": "Mansa",
+    "addr:full": "Bareta",
+    "addr:postcode": "151501",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Patiala Dental Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217245,
+  "lat": 29.9366720,
+  "lon": 75.8148130,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Singla General & Dental Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217246,
+  "lat": 29.9421010,
+  "lon": 75.8053540,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Physiotherapy Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217247,
+  "lat": 29.9421011,
+  "lon": 75.8081319,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Khangura Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217248,
+  "lat": 29.9985550,
+  "lon": 75.8805980,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Dhiman Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217249,
+  "lat": 29.7872320,
+  "lon": 75.9477430,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Makorh Sahib",
+    "addr:postcode": "148033",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Government Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217256,
+  "lat": 29.9457236,
+  "lon": 75.6792398,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Daska",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Government Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217257,
+  "lat": 29.8221430,
+  "lon": 75.8877690,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:postcode": "148033",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Reet Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217268,
+  "lat": 29.7895270,
+  "lon": 75.9480320,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:postcode": "148033",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Meen Clinic",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217275,
+  "lat": 29.9322110,
+  "lon": 75.8336860,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Khai",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Civil Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217279,
+  "lat": 29.9563140,
+  "lon": 75.9693900,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Shadi Hari",
+    "addr:postcode": "148035",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Government Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217280,
+  "lat": 29.8235170,
+  "lon": 75.8908820,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Moonak",
+    "addr:postcode": "148033",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Inderjeet hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217282,
+  "lat": 29.8252400,
+  "lon": 75.8913410,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Moonak",
+    "addr:postcode": "148033",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Vijay Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217290,
+  "lat": 29.9370840,
+  "lon": 75.8144670,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Mohan Hospital and Ultrasound Scan Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217300,
+  "lat": 29.9409390,
+  "lon": 75.7940380,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Life Care Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217303,
+  "lat": 29.7589830,
+  "lon": 76.0434600,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Guladi",
+    "addr:postcode": "148027",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Civil Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217310,
+  "lat": 29.9944855,
+  "lon": 75.8374699,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148030",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Government Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217312,
+  "lat": 29.8222190,
+  "lon": 75.8949890,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Moonak",
+    "addr:postcode": "148033",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Guru Gobind Singh International Eye Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217313,
+  "lat": 29.8034465,
+  "lon": 75.9906523,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Sangrur",
+    "addr:postcode": "148027",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Government Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217314,
+  "lat": 29.9396650,
+  "lon": 75.8172830,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Sanjivani Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217315,
+  "lat": 29.8252018,
+  "lon": 75.8932711,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:postcode": "148033",
+    "addr:state": "Punjab",
+    "amenity": "clinic",
+    "name": "Yuvain Ortho Centre",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217318,
+  "lat": 29.9551120,
+  "lon": 75.8452950,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Sanjivani Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 7866217319,
+  "lat": 29.9374040,
+  "lon": 75.8184750,
+  "tags": {
+    "addr:district": "Sangrur",
+    "addr:full": "Lehragaga",
+    "addr:postcode": "148031",
+    "addr:state": "Punjab",
+    "amenity": "hospital",
+    "name": "Bansal Hospital",
+    "source": "Local Knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 9031604407,
+  "lat": 29.8053777,
+  "lon": 75.8266753,
+  "tags": {
+    "addr:city": "jakhal mandi",
+    "addr:housenumber": "Near Park",
+    "addr:postcode": "125133",
+    "addr:street": "Park Road",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Jain clinic"
+  }
+},
+{
+  "type": "node",
+  "id": 12595857926,
+  "lat": 29.6850155,
+  "lon": 75.5760298,
+  "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "medicose"
+  }
+},
+{
+  "type": "way",
+  "id": 361259154,
+  "center": {
+    "lat": 29.6293947,
+    "lon": 75.7224657
+  },
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "way",
+  "id": 422324287,
+  "center": {
+    "lat": 29.6816586,
+    "lon": 75.5760561
+  },
+  "tags": {
+    "addr:city": "Ratia",
+    "addr:postcode": "125051",
+    "addr:street": "Model Town",
+    "amenity": "school",
+    "name": "Mother India Convent School"
+  }
+},
+{
+  "type": "way",
+  "id": 639903128,
+  "center": {
+    "lat": 29.9125466,
+    "lon": 75.8342349
+  },
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "way",
+  "id": 641814885,
+  "center": {
+    "lat": 29.8216630,
+    "lon": 75.6807281
+  },
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "way",
+  "id": 687002954,
+  "center": {
+    "lat": 29.9625270,
+    "lon": 75.7104425
+  },
+  "tags": {
+    "addr:city": "Haryau",
+    "addr:postcode": "148031",
+    "amenity": "school",
+    "name": "Government School"
+  }
+}
+
+  ]
+}

@@ -32,11 +32,16 @@
       </div>
 
       <div class="topbar-center">
+        <div class="city-switcher" role="group" aria-label="Switch pilot city">
+          <button type="button" class="city-btn is-active" id="btn-city-dhanbad" data-city="dhanbad" aria-pressed="true">Dhanbad</button>
+          <button type="button" class="city-btn" id="btn-city-jakhal" data-city="jakhal" aria-pressed="false">Jakhal (NCR-NW)</button>
+        </div>
+
         <div class="top-chip is-fire-chip" title="Strict India boundary polygon VIIRS detections">
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
             <path d="M8.5 1.6C8.8 4.2 6.8 5.4 6.8 7.6C6.8 8.3 7.2 8.9 7.8 9.2C7.4 7.8 8.4 6.9 9 6.2C9.8 7.4 11.4 8.7 11.4 10.7C11.4 12.7 9.9 14.3 7.9 14.3C5.6 14.3 4 12.6 4 10.3C4 7.2 6.5 5.2 8.5 1.6Z" fill="#ef4444"/>
           </svg>
-          <strong><span id="stat-india-total">877</span> fires in India</strong>
+          <strong><span id="stat-india-total">877</span> fires</strong>
         </div>
 
         <div class="top-chip is-time-chip" title="Latest satellite pass in strict India polygon">
@@ -64,7 +69,7 @@
           </svg>
           <div class="region-text">
             <strong>India Overview</strong>
-            <span>Deep Pilot: Dhanbad</span>
+            <span id="top-region-sub">Deep Pilot: Dhanbad</span>
           </div>
         </div>
       </div>
@@ -82,7 +87,7 @@
         <div class="map-center-actions no-print">
           <button type="button" class="btn-map-pill is-inspect" id="btn-inspect-dhanbad">
             <span class="pulse-dot" aria-hidden="true"></span>
-            Inspect Dhanbad Cone
+            <span id="lbl-inspect-city">Inspect Dhanbad Cone</span>
           </button>
           <button type="button" class="btn-map-pill" id="btn-india-view" hidden>
             Reset India View
@@ -228,7 +233,7 @@
           </div>
 
           <div class="ref-banner" id="live-ref-banner" hidden>
-            Dhanbad C-1 reference snapshot used for population, receptors, and routes — no local snapshot fetched for this cluster.
+            Active city reference snapshot used for population, receptors, and routes — no local snapshot fetched for this cluster.
           </div>
 
           <div class="mini-stats-3">
@@ -293,7 +298,7 @@
         <canvas id="fallback-map-detour" class="fallback-canvas" hidden></canvas>
 
         <div class="ref-banner ref-banner-float" id="detour-ref-banner" hidden>
-          Dhanbad C-1 reference snapshot — map cone, routes, receptors, and WorldPop below are NOT local to the selected cluster.
+          Active city reference snapshot — map cone, routes, receptors, and WorldPop below are NOT local to the selected cluster.
         </div>
 
         <div class="tile-badge" id="tile-mode-detour" hidden>Offline vector map fallback</div>
@@ -444,7 +449,7 @@
         <article class="brief-sheet brief-sheet-clean">
           <header class="brief-head">
             <div>
-              <div class="brief-kicker">SkySentra · Action Brief · For school/hospital safety officer + parents</div>
+              <div class="brief-kicker" id="brief-kicker">SkySentra · Action Brief · For school/hospital safety officer + parents</div>
               <h1 id="brief-title">Dhanbad / Jharia Coalfield, Jharkhand</h1>
               <p class="brief-meta" id="brief-meta">C-1 · Dual-sat Medium · Wind 6.5 km/h SSE · 13.0 km cone</p>
               <p class="brief-testbed-note" id="brief-testbed-note">Validation testbed: Jharia underground chronic coal-fire seam validates smoke-cone, exposure &amp; detour logic for sudden fires.</p>
@@ -456,7 +461,7 @@
           </header>
 
           <div class="ref-banner" id="brief-ref-banner" hidden>
-            Dhanbad C-1 reference snapshot: affected sites, driving routes, and WorldPop figures below come from the Dhanbad reference snapshot, not the selected cluster.
+            Active city reference snapshot: affected sites, driving routes, and WorldPop figures below come from the active pilot reference snapshot, not the selected cluster.
           </div>
 
           <!-- 3 Big KPI Numbers ONLY -->

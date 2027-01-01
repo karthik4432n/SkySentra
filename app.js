@@ -10,29 +10,32 @@
 
   const TOTAL_SOURCES = 11;
 
+  const DEFAULT_CITY = PE.resolveCitySnapshot(SNAP, SNAP.defaultCityKey || 'dhanbad');
+
   // Mutable runtime state (initialized from honest cached snapshot)
   const state = {
     screen: 'live', // 'live' | 'detour' | 'brief'
+    cityKey: DEFAULT_CITY.key,
     filterMode: 'all', // 'all' | 'dual'
     zoomedCluster: false,
-    selectedCluster: SNAP.topCluster,
-    windFromDeg: SNAP.wind.fromDeg,
-    windSpeedKmh: SNAP.wind.speedKmh,
-    windGustsKmh: Number.isFinite(SNAP.wind.gustsKmh) ? SNAP.wind.gustsKmh : null,
-    windGustsStatus: Number.isFinite(SNAP.wind.gustsKmh) ? 'CACHED' : 'UNAVAILABLE',
-    windTime: SNAP.wind.time,
+    selectedCluster: DEFAULT_CITY.cluster,
+    windFromDeg: DEFAULT_CITY.wind.fromDeg,
+    windSpeedKmh: DEFAULT_CITY.wind.speedKmh,
+    windGustsKmh: Number.isFinite(DEFAULT_CITY.wind.gustsKmh) ? DEFAULT_CITY.wind.gustsKmh : null,
+    windGustsStatus: Number.isFinite(DEFAULT_CITY.wind.gustsKmh) ? 'CACHED' : 'UNAVAILABLE',
+    windTime: DEFAULT_CITY.wind.time,
     windStatus: 'CACHED',
-    windClusterId: SNAP.topClusterId,
-    modelAqi: { ...SNAP.modelAqi },
+    windClusterId: DEFAULT_CITY.clusterId,
+    modelAqi: { ...DEFAULT_CITY.modelAqi },
     modelAqiStatus: 'MODEL',
-    modelAqiClusterId: SNAP.topClusterId,
-    cpcbNearest: SNAP.cpcb.nearestValid ? { ...SNAP.cpcb.nearestValid } : null,
-    cpcbNearestStale: SNAP.cpcb.nearestStale ? { ...SNAP.cpcb.nearestStale } : null,
-    cpcbIsDistant: Boolean(SNAP.cpcb.isDistant),
-    cpcbTruncated: Boolean(SNAP.cpcb.truncated),
-    cpcbWarning: SNAP.cpcb.warning || '',
+    modelAqiClusterId: DEFAULT_CITY.clusterId,
+    cpcbNearest: DEFAULT_CITY.cpcb.nearestValid ? { ...DEFAULT_CITY.cpcb.nearestValid } : null,
+    cpcbNearestStale: DEFAULT_CITY.cpcb.nearestStale ? { ...DEFAULT_CITY.cpcb.nearestStale } : null,
+    cpcbIsDistant: Boolean(DEFAULT_CITY.cpcb.isDistant),
+    cpcbTruncated: Boolean(DEFAULT_CITY.cpcb.truncated),
+    cpcbWarning: DEFAULT_CITY.cpcb.warning || '',
     cpcbStatus: 'CACHED',
-    cpcbClusterId: SNAP.topClusterId,
+    cpcbClusterId: DEFAULT_CITY.clusterId,
     firmsStatus: 'CACHED',
     liveSourcesCount: 0,
     liveCone: null,
@@ -53,6 +56,34 @@
     detourMap: null,
     detourLayers: {},
   };
+
+  function activeCity() {
+    return PE.resolveCitySnapshot(SNAP, state.cityKey);
+  }
+
+  function activeRoutes() {
+    return activeCity().routes || SNAP.routes;
+  }
+
+  function activeWorldPop() {
+    return activeCity().worldPop || SNAP.worldPop;
+  }
+
+  function activeWindDisplay() {
+    return PE.resolveDisplayedWind(
+      {
+        clusterId: state.windClusterId,
+        speedKmh: state.windSpeedKmh,
+        fromDeg: state.windFromDeg,
+        gustsKmh: state.windGustsKmh,
+        gustsStatus: state.windGustsStatus,
+        time: state.windTime,
+        status: state.windStatus,
+      },
+      activeCity().wind,
+      state.selectedCluster.id
+    );
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -120,7 +151,7 @@
   }
 
   function isTopClusterSelected() {
-    return state.selectedCluster.id === SNAP.topClusterId;
+    return state.selectedCluster.id === activeCity().clusterId;
   }
 
   function facilitySvg(type, size) {
@@ -186,13 +217,15 @@
 
   function recomputeGeometry() {
     const cl = state.selectedCluster;
+    const city = activeCity();
+    const rts = activeRoutes();
     state.liveCone = PE.buildSmokeCone(cl.centroidLat, cl.centroidLon, state.windFromDeg, state.windSpeedKmh, 2);
     state.refCone = isTopClusterSelected()
       ? state.liveCone
-      : PE.buildSmokeCone(SNAP.topCluster.centroidLat, SNAP.topCluster.centroidLon, state.windFromDeg, state.windSpeedKmh, 2);
-    state.affectedReceptors = PE.findAffectedReceptors(state.refCone, SNAP.places, SNAP.topCluster.centroidLat, SNAP.topCluster.centroidLon, state.windSpeedKmh);
-    state.shortScore = PE.scoreDetour(SNAP.routes.shortest.coords, state.refCone, SNAP.routes.shortest.durationSec, state.windSpeedKmh);
-    state.detourScore = PE.scoreDetour(SNAP.routes.detour.coords, state.refCone, SNAP.routes.detour.durationSec, state.windSpeedKmh);
+      : PE.buildSmokeCone(city.cluster.centroidLat, city.cluster.centroidLon, state.windFromDeg, state.windSpeedKmh, 2);
+    state.affectedReceptors = PE.findAffectedReceptors(state.refCone, city.places, city.cluster.centroidLat, city.cluster.centroidLon, state.windSpeedKmh);
+    state.shortScore = PE.scoreDetour(rts.shortest.coords, state.refCone, rts.shortest.durationSec, state.windSpeedKmh);
+    state.detourScore = PE.scoreDetour(rts.detour.coords, state.refCone, rts.detour.durationSec, state.windSpeedKmh);
   }
 
   function formatClusterLabel(cl) {
@@ -203,11 +236,29 @@
     return clusterId === state.selectedCluster.id;
   }
 
-  function formatGustLine() {
-    if (Number.isFinite(state.windGustsKmh)) {
-      return 'Gusts ' + state.windGustsKmh.toFixed(1) + ' km/h · Open-Meteo ' + state.windGustsStatus;
+  function formatGustLine(windObj) {
+    const w = windObj || activeWindDisplay();
+    if (Number.isFinite(w.gustsKmh)) {
+      return 'Gusts ' + w.gustsKmh.toFixed(1) + ' km/h · Open-Meteo ' + w.gustsStatus;
     }
-    return 'Gusts unavailable · Open-Meteo ' + state.windStatus;
+    return 'Gusts unavailable · Open-Meteo ' + w.status;
+  }
+
+  function formatWorldPopLine(wp, city, isTop, isDefaultWind) {
+    if (!wp || wp.status === 'UNAVAILABLE' || !Number.isFinite(wp.totalPopulation)) {
+      return 'Population: UNAVAILABLE (WorldPop API did not return data for ' + (city.shortName || city.label) + ' cone)';
+    }
+    const areaTxt = wp.areaKm2 !== null && Number.isFinite(wp.areaKm2) ? wp.areaKm2.toFixed(1) + ' km²' : 'saved';
+    const baseDir = Math.round(city.wind.fromDeg);
+    const baseSpd = city.wind.speedKmh.toFixed(1);
+    const dirCode = compassDir(city.wind.downwindDeg !== undefined ? city.wind.downwindDeg : PE.windFromToDownwindDeg(city.wind.fromDeg));
+    if (!isTop) {
+      return 'ESTIMATE: ' + wp.totalPopulation.toLocaleString() + ' in saved ' + city.shortName + ' ' + areaTxt + ' ' + dirCode + ' polygon';
+    }
+    if (isDefaultWind) {
+      return 'ESTIMATE: ' + wp.totalPopulation.toLocaleString() + ' in saved ' + areaTxt + ' ' + dirCode + ' polygon';
+    }
+    return 'Saved ' + dirCode + ' polygon: ' + wp.totalPopulation.toLocaleString() + ' (' + areaTxt + ' · baseline ' + baseDir + '° / ' + baseSpd + ' km/h only)';
   }
 
   function updateExposureScrollCue() {
@@ -235,7 +286,7 @@
     const dExp = state.detourScore.exposureMin;
     const detourBetter = dExp < sExp;
     const saved = Math.max(0, sExp - dExp).toFixed(1);
-    const extraMin = Math.max(0, SNAP.routes.detour.durationMin - SNAP.routes.shortest.durationMin).toFixed(1);
+    const extraMin = Math.max(0, activeRoutes().detour.durationMin - activeRoutes().shortest.durationMin).toFixed(1);
     const etaTxt = PE.localizeEtaText(first ? first.etaMin : null, lang);
     const siteTxt = first ? first.name : (lang === 'ta-IN' ? 'காற்று வீசும் பகுதிகள்' : lang === 'hi-IN' ? 'हवा की दिशा वाले क्षेत्र' : lang === 'te-IN' ? 'గాలి వీచే ప్రాంతాలు' : 'downwind areas');
 
@@ -314,10 +365,18 @@
   }
 
   function renderTopBar() {
+    const city = activeCity();
     $('stat-india-total').textContent = state.allFiresCount.toLocaleString();
     $('top-updated-text').textContent = 'Updated ' + formatUtcShort(SNAP.timestamps.viirsLatestUtc);
     $('lbl-count-all').textContent = state.allFiresCount.toLocaleString();
     $('lbl-count-dual').textContent = String(state.dualCount);
+    if ($('top-region-sub')) $('top-region-sub').textContent = city.regionBadge || ('Deep Pilot: ' + city.shortName);
+    if ($('lbl-inspect-city')) $('lbl-inspect-city').textContent = city.inspectLabel || ('Inspect ' + city.shortName + ' Cone');
+    for (const btn of document.querySelectorAll('.city-btn')) {
+      const active = btn.dataset.city === state.cityKey;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
 
     const pill = $('global-status-pill');
     if (state.liveSourcesCount >= TOTAL_SOURCES) {
@@ -334,22 +393,28 @@
 
   function renderLivePanels() {
     const cl = state.selectedCluster;
+    const city = activeCity();
+    const wp = activeWorldPop();
     const isTop = isTopClusterSelected();
     const cone = state.liveCone;
     const dir = compassDir(cone.downwindDeg);
+    const windDisp = activeWindDisplay();
+    const windDispDown = PE.windFromToDownwindDeg(windDisp.fromDeg);
+    const windDispDir = compassDir(windDispDown);
 
-    // Compass dial + wind
+    // Compass dial + wind (honesty guard: never show another city's live wind!)
     const arrow = $('live-compass-arrow');
-    if (arrow) arrow.setAttribute('transform', 'rotate(' + cone.downwindDeg + ' 38 38)');
-    $('live-wind-val').textContent = state.windSpeedKmh.toFixed(1) + ' km/h';
-    $('live-wind-sub').textContent = 'From ' + Math.round(state.windFromDeg) + '° → ' + dir;
-    $('live-wind-gust').textContent = formatGustLine();
+    if (arrow) arrow.setAttribute('transform', 'rotate(' + windDispDown + ' 38 38)');
+    $('live-wind-val').textContent = windDisp.speedKmh.toFixed(1) + ' km/h';
+    $('live-wind-sub').textContent = 'From ' + Math.round(windDisp.fromDeg) + '° → ' + windDispDir + (windDisp.status === 'LIVE' ? ' · LIVE' : '');
+    $('live-wind-gust').textContent = formatGustLine(windDisp);
 
     // Air Quality card (short-first: station + dist + honest distant warning)
     const cpcbLocal = isTop || isLiveForSelected(state.cpcbClusterId);
-    const cp = state.cpcbNearest;
+    const cp = cpcbLocal ? state.cpcbNearest : (city.cpcb.nearestValid || null);
+    const activeCpcbWarn = cpcbLocal ? state.cpcbWarning : (city.cpcb.warning || '');
     const cat = cpcbCategoryInfo(cp ? cp.aqi : NaN);
-    $('live-aqi-kicker').textContent = isTop ? 'AQI · NEAR PLUME' : (cpcbLocal ? 'AQI · ' + shortClusterId(cl.id) : 'AQI · DHANBAD REF');
+    $('live-aqi-kicker').textContent = isTop ? 'AQI · NEAR PLUME' : (cpcbLocal ? 'AQI · ' + shortClusterId(cl.id) : 'AQI · ' + city.shortName.toUpperCase() + ' REF');
     $('live-aqi-cat').className = 'badge ' + cat.badge;
     $('live-aqi-cat').textContent = cp && cp.aqi !== null ? 'NAQI ' + cp.aqi + ' · ' + cat.label : cat.label;
     const pm25Val = cp && cp.pollutants && cp.pollutants.pm25 !== undefined ? cp.pollutants.pm25 : (cp ? cp.aqi : null);
@@ -361,9 +426,9 @@
       ? shortStationName(cp.name) + ' · ' + Number(cp.distFromDhanbadRefKm).toFixed(2) + ' km'
       : 'No valid proxy station';
     const liveWarn = $('live-cpcb-warn');
-    if (state.cpcbWarning) {
+    if (activeCpcbWarn) {
       liveWarn.hidden = false;
-      liveWarn.textContent = state.cpcbWarning;
+      liveWarn.textContent = activeCpcbWarn;
     } else {
       liveWarn.hidden = true;
       liveWarn.textContent = '';
@@ -372,7 +437,8 @@
       ? cp.name + ' (' + Number(cp.distFromDhanbadRefKm).toFixed(2) + ' km) · 0–500 proxy'
       : 'No valid proxy station';
     const modelLocal = isTop || isLiveForSelected(state.modelAqiClusterId);
-    $('live-model-line').textContent = 'Open-Meteo model' + (modelLocal ? '' : ' (Dhanbad ref)') + ': US AQI ' + state.modelAqi.usAqi + ' · PM2.5 ' + Number(state.modelAqi.pm25).toFixed(1) + ' µg/m³';
+    const dispModel = modelLocal ? state.modelAqi : city.modelAqi;
+    $('live-model-line').textContent = 'Open-Meteo model' + (modelLocal ? '' : ' (' + city.shortName + ' ref)') + ': US AQI ' + dispModel.usAqi + ' · PM2.5 ' + Number(dispModel.pm25).toFixed(1) + ' µg/m³';
 
     // Honest Confidence card (2 real satellites only; never says High for 33% / ~10h gap)
     const cCls = confBadgeClass(cl.confidence);
@@ -388,8 +454,8 @@
     $('live-conf-reason').textContent = cl.confidenceReason || '';
 
     // NDMA bottom chip
-    $('live-ndma-text').textContent = 'NDMA: ' + SNAP.ndma.message.replace(/\.$/, '');
-    $('live-ndma-sub').textContent = SNAP.ndma.totalLinks + ' CAP links checked · cached India feed';
+    $('live-ndma-text').textContent = 'NDMA: ' + city.ndma.message.replace(/\.$/, '');
+    $('live-ndma-sub').textContent = city.ndma.totalLinks + ' CAP links checked · cached India feed';
 
     // Right panel — Selected fire
     $('live-active-badge').className = 'badge ' + (cl.dualConfirmed ? 'is-fire' : 'is-smoke');
@@ -397,6 +463,7 @@
     $('live-cluster-id').textContent = shortClusterId(cl.id);
     $('live-cluster-name').textContent = formatClusterLabel(cl);
     $('live-cluster-coords').textContent = cl.centroidLat.toFixed(2) + '°N, ' + cl.centroidLon.toFixed(2) + '°E';
+    $('live-pilot-note').innerHTML = city.pilotNote || '';
     $('live-pilot-note').hidden = !isTop;
     $('live-ref-banner').hidden = isTop;
 
@@ -405,15 +472,11 @@
     $('live-stat-conf').textContent = cl.confidence;
     $('live-stat-conf-sub').textContent = cl.dualConfirmed ? cl.maxModisConfidence + '% MODIS' : 'VIIRS only';
 
-    const isDefaultWind = PE.isDefaultWindBaseline(isTop, state.windFromDeg, state.windSpeedKmh, SNAP.wind.fromDeg, SNAP.wind.speedKmh);
+    const isDefaultWind = PE.isDefaultWindBaseline(isTop, state.windFromDeg, state.windSpeedKmh, city.wind.fromDeg, city.wind.speedKmh);
     $('live-cone-val').textContent = 'To ' + dir + ' · ' + cone.lengthKm.toFixed(1) + ' km (2h)';
-    $('live-pop-line').textContent = !isTop
-      ? 'ESTIMATE: ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' in saved Dhanbad 43.1 km² SSE polygon'
-      : (isDefaultWind
-        ? 'ESTIMATE: ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' in saved ' + SNAP.worldPop.areaKm2.toFixed(1) + ' km² SSE polygon'
-        : 'Saved SSE polygon: ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' (' + SNAP.worldPop.areaKm2.toFixed(1) + ' km² · baseline 330° / ' + SNAP.wind.speedKmh.toFixed(1) + ' km/h only)');
+    $('live-pop-line').textContent = formatWorldPopLine(wp, city, isTop, isDefaultWind);
 
-    $('live-receptor-kicker').textContent = isTop ? 'EXPOSURE (NEXT 2 HRS)' : 'EXPOSURE (DHANBAD REF)';
+    $('live-receptor-kicker').textContent = isTop ? 'EXPOSURE (NEXT 2 HRS)' : 'EXPOSURE (' + city.shortName.toUpperCase() + ' REF)';
     const breakdown = facilityBreakdownText(state.affectedReceptors);
     $('live-receptor-count').textContent = state.affectedReceptors.length + ' site' + (state.affectedReceptors.length === 1 ? '' : 's') + (breakdown ? '' : '');
     $('live-receptor-count').title = breakdown || '0 sites in cone';
@@ -423,13 +486,16 @@
 
   function renderDetourPanels() {
     const cl = state.selectedCluster;
+    const city = activeCity();
+    const rts = activeRoutes();
+    const wp = activeWorldPop();
     const isTop = isTopClusterSelected();
     const cone = state.refCone;
     const s = state.shortScore;
     const d = state.detourScore;
     const detourBetter = d.exposureMin < s.exposureMin;
     const saved = Math.max(0, s.exposureMin - d.exposureMin);
-    const extra = SNAP.routes.detour.durationMin - SNAP.routes.shortest.durationMin;
+    const extra = rts.detour.durationMin - rts.shortest.durationMin;
     const dir = compassDir(cone.downwindDeg);
 
     $('detour-ref-banner').hidden = isTop;
@@ -443,14 +509,14 @@
 
     $('route-short-tag').textContent = isTop
       ? (detourBetter ? 'Shortest route' : 'Shortest (Recommended)')
-      : 'Shortest (Dhanbad ref)';
+      : 'Shortest (' + city.shortName + ' ref)';
     $('route-detour-tag').textContent = isTop
       ? (detourBetter ? 'Clean detour (Recommended)' : 'Northern detour')
-      : 'Detour (Dhanbad ref)';
+      : 'Detour (' + city.shortName + ' ref)';
 
-    $('route-short-stats').textContent = SNAP.routes.shortest.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.shortest.durationMin.toFixed(1) + ' min';
+    $('route-short-stats').textContent = rts.shortest.distanceKm.toFixed(2) + ' km · ' + rts.shortest.durationMin.toFixed(1) + ' min';
     $('route-short-exp').textContent = s.exposureMin.toFixed(1) + ' min smoke';
-    $('route-detour-stats').textContent = SNAP.routes.detour.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.detour.durationMin.toFixed(1) + ' min';
+    $('route-detour-stats').textContent = rts.detour.distanceKm.toFixed(2) + ' km · ' + rts.detour.durationMin.toFixed(1) + ' min';
     $('route-detour-exp').textContent = d.exposureMin.toFixed(1) + ' min smoke';
 
     if (detourBetter) {
@@ -468,12 +534,15 @@
     }
 
     $('wind-slider-readout').textContent = 'From ' + Math.round(state.windFromDeg) + '° → ' + dir + ' (' + Math.round(cone.downwindDeg) + '°)';
-    const isLiveAngle = PE.isDefaultWindBaseline(isTop, state.windFromDeg, state.windSpeedKmh, SNAP.wind.fromDeg, SNAP.wind.speedKmh);
+    const isLiveAngle = PE.isDefaultWindBaseline(isTop, state.windFromDeg, state.windSpeedKmh, city.wind.fromDeg, city.wind.speedKmh);
+    const baseDirCode = compassDir(city.wind.downwindDeg !== undefined ? city.wind.downwindDeg : PE.windFromToDownwindDeg(city.wind.fromDeg));
     $('wind-pop-note').textContent = !isTop
-      ? 'Dhanbad C-1 reference snapshot: routes & sites are NOT local to ' + formatClusterLabel(cl) + '.'
-      : (isLiveAngle
-        ? 'WorldPop ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' matches saved live 330° / ' + SNAP.wind.speedKmh.toFixed(1) + ' km/h (' + SNAP.worldPop.areaKm2.toFixed(1) + ' km²) SSE polygon.'
-        : 'Preview (' + Math.round(state.windFromDeg) + '° / ' + state.windSpeedKmh.toFixed(1) + ' km/h): sites & routes update live; WorldPop ' + SNAP.worldPop.totalPopulation.toLocaleString() + ' is saved 330° / ' + SNAP.wind.speedKmh.toFixed(1) + ' km/h polygon only.');
+      ? city.shortName + ' reference snapshot: routes & sites are NOT local to ' + formatClusterLabel(cl) + '.'
+      : (wp.status === 'UNAVAILABLE' || !Number.isFinite(wp.totalPopulation)
+        ? 'WorldPop API unavailable for ' + city.shortName + ' cone polygon — no population estimate fabricated.'
+        : (isLiveAngle
+          ? 'WorldPop ' + wp.totalPopulation.toLocaleString() + ' matches saved live ' + Math.round(city.wind.fromDeg) + '° / ' + city.wind.speedKmh.toFixed(1) + ' km/h (' + wp.areaKm2.toFixed(1) + ' km²) ' + baseDirCode + ' polygon.'
+          : 'Preview (' + Math.round(state.windFromDeg) + '° / ' + state.windSpeedKmh.toFixed(1) + ' km/h): sites & routes update live; WorldPop ' + wp.totalPopulation.toLocaleString() + ' is saved ' + Math.round(city.wind.fromDeg) + '° / ' + city.wind.speedKmh.toFixed(1) + ' km/h polygon only.'));
 
     // Confidence breakdown (short line by default, details behind click)
     $('det-conf-badge').className = 'badge ' + confBadgeClass(cl.confidence);
@@ -486,12 +555,14 @@
 
     // Ground vs Model AQI (collapsed by default, honest distance/warning chip visible on header!)
     const cpcbLocal = isTop || isLiveForSelected(state.cpcbClusterId);
-    const cp = state.cpcbNearest;
-    $('det-aqi-kicker').textContent = (isTop || cpcbLocal) ? 'Ground vs Model AQI' : 'AQI (Dhanbad Ref)';
+    const cp = cpcbLocal ? state.cpcbNearest : (city.cpcb.nearestValid || null);
+    const activeWarn = cpcbLocal ? state.cpcbWarning : (city.cpcb.warning || '');
+    const activeIsDistant = cpcbLocal ? state.cpcbIsDistant : Boolean(city.cpcb.isDistant);
+    $('det-aqi-kicker').textContent = (isTop || cpcbLocal) ? 'Ground vs Model AQI' : 'AQI (' + city.shortName + ' Ref)';
     $('det-aqi-badge').textContent = (isTop || cpcbLocal) ? 'Proxy vs Model' : 'Reference';
     const aqiChip = $('det-aqi-chip');
     if (cp) {
-      if (state.cpcbIsDistant) {
+      if (activeIsDistant) {
         aqiChip.className = 'badge is-smoke';
         aqiChip.textContent = 'Distant ' + Number(cp.distFromDhanbadRefKm).toFixed(1) + ' km';
       } else {
@@ -514,25 +585,27 @@
       $('det-cpcb-detail').textContent = 'PM2.5 — · PM10 — (0–500)';
     }
     const detWarn = $('det-cpcb-warn');
-    if (state.cpcbWarning) {
+    if (activeWarn) {
       detWarn.hidden = false;
-      detWarn.textContent = state.cpcbWarning;
+      detWarn.textContent = activeWarn;
     } else {
       detWarn.hidden = true;
       detWarn.textContent = '';
     }
-    const stale = state.cpcbNearestStale || SNAP.cpcb.nearestStale;
+    const stale = (cpcbLocal ? state.cpcbNearestStale : null) || city.cpcb.nearestStale;
     $('det-stale-note').textContent = stale
       ? stale.name + ' (' + Number(stale.distKm !== undefined ? stale.distKm : stale.distFromDhanbadRefKm).toFixed(2) + ' km) skipped: valid:false / stale (' + formatUtcShort(stale.hour) + ').'
       : 'Nearest valid station selected automatically.';
 
-    $('det-model-badge').className = 'badge ' + (state.modelAqiStatus === 'LIVE' ? 'is-live' : 'is-model');
-    $('det-model-badge').textContent = state.modelAqiStatus === 'LIVE' ? 'LIVE MODEL' : 'MODEL';
-    $('det-model-aqi').textContent = String(state.modelAqi.usAqi);
-    $('det-model-detail').textContent = 'PM2.5 ' + Number(state.modelAqi.pm25).toFixed(1) + ' · PM10 ' + Number(state.modelAqi.pm10).toFixed(1) + ' µg/m³';
+    const modelLocal = isTop || isLiveForSelected(state.modelAqiClusterId);
+    const dispModel = modelLocal ? state.modelAqi : city.modelAqi;
+    $('det-model-badge').className = 'badge ' + (state.modelAqiStatus === 'LIVE' && modelLocal ? 'is-live' : 'is-model');
+    $('det-model-badge').textContent = state.modelAqiStatus === 'LIVE' && modelLocal ? 'LIVE MODEL' : 'MODEL';
+    $('det-model-aqi').textContent = String(dispModel.usAqi);
+    $('det-model-detail').textContent = 'PM2.5 ' + Number(dispModel.pm25).toFixed(1) + ' · PM10 ' + Number(dispModel.pm10).toFixed(1) + ' µg/m³';
 
     const bd = facilityBreakdownText(state.affectedReceptors);
-    $('det-receptor-kicker').textContent = isTop ? 'AFFECTED SITES (LIVE CONE)' : 'AFFECTED SITES (DHANBAD REF)';
+    $('det-receptor-kicker').textContent = isTop ? 'AFFECTED SITES (LIVE CONE)' : 'AFFECTED SITES (' + city.shortName.toUpperCase() + ' REF)';
     $('det-receptor-count').textContent = state.affectedReceptors.length + ' site' + (state.affectedReceptors.length === 1 ? '' : 's');
     $('det-cone-sub').textContent = cone.lengthKm.toFixed(1) + ' km ' + dir + ' cone' + (bd ? ' · ' + bd : ' · 0 mapped sites');
     renderExposureList($('det-receptor-list'), state.affectedReceptors);
@@ -548,26 +621,32 @@
 
   function renderBrief() {
     const cl = state.selectedCluster;
+    const city = activeCity();
+    const rts = activeRoutes();
+    const wp = activeWorldPop();
     const isTop = isTopClusterSelected();
     const cone = state.liveCone;
     const dir = compassDir(cone.downwindDeg);
+    const windDisp = activeWindDisplay();
     const s = state.shortScore;
     const d = state.detourScore;
     const detourBetter = d.exposureMin < s.exposureMin;
     const saved = Math.max(0, s.exposureMin - d.exposureMin);
     const shortSaved = Math.max(0, d.exposureMin - s.exposureMin);
-    const extra = SNAP.routes.detour.durationMin - SNAP.routes.shortest.durationMin;
+    const extra = rts.detour.durationMin - rts.shortest.durationMin;
     const { schools } = countFacilityTypes(state.affectedReceptors);
     const bd = facilityBreakdownText(state.affectedReceptors);
     const first = state.affectedReceptors[0];
 
     $('brief-ref-banner').hidden = isTop;
+    if ($('brief-kicker')) $('brief-kicker').textContent = city.briefKicker || 'SkySentra · Action Brief';
     $('brief-title').textContent = formatClusterLabel(cl);
     $('brief-meta').textContent =
       shortClusterId(cl.id) + ' · ' + (cl.dualConfirmed ? 'Dual-sat ' : 'Single-sat ') + cl.confidence +
       ' · Wind ' + state.windSpeedKmh.toFixed(1) + ' km/h ' + dir + ' · ' + cone.lengthKm.toFixed(1) + ' km cone';
-    $('brief-testbed-note').hidden = !isTop;
-    $('brief-ndma-chip').textContent = 'NDMA: ' + SNAP.ndma.message.replace(/\.$/, '');
+    $('brief-testbed-note').textContent = city.testbedNote || '';
+    $('brief-testbed-note').hidden = !isTop || !city.testbedNote;
+    $('brief-ndma-chip').textContent = 'NDMA: ' + city.ndma.message.replace(/\.$/, '');
 
     // 3 Big KPI numbers ONLY
     $('brief-kpi-sites').textContent = String(state.affectedReceptors.length);
@@ -592,7 +671,7 @@
     // Clickable affected site rows (name + ETA only; click expands distance, type, action)
     $('brief-receptors-head').textContent = isTop
       ? 'Affected sites (click for action)'
-      : 'Affected sites · Dhanbad ref (click for action)';
+      : 'Affected sites · ' + city.shortName + ' ref (click for action)';
     const br = $('brief-receptors');
     br.innerHTML = '';
     if (!state.affectedReceptors.length) {
@@ -639,7 +718,7 @@
       '<li><span class="chk-box">☐</span><span><strong>N95 / mask advisory</strong> for vulnerable residents outdoors.</span></li>';
 
     // Recommended route card (1-line by default, expands full numbers on click)
-    const routePrefix = isTop ? '' : '[Dhanbad ref] ';
+    const routePrefix = isTop ? '' : '[' + city.shortName + ' ref] ';
     if (detourBetter) {
       $('brief-route-shortline').textContent = 'Clean detour · saves ' + saved.toFixed(1) + ' min smoke';
       $('brief-detour-summary').textContent =
@@ -656,12 +735,12 @@
     $('brief-route-nums').innerHTML =
       '<div class="brief-rnum ' + (detourBetter ? 'is-smoke' : 'is-clean') + '">' +
         '<span>Shortest route</span>' +
-        '<strong>' + SNAP.routes.shortest.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.shortest.durationMin.toFixed(1) + ' min</strong>' +
+        '<strong>' + rts.shortest.distanceKm.toFixed(2) + ' km · ' + rts.shortest.durationMin.toFixed(1) + ' min</strong>' +
         '<div>' + s.exposureMin.toFixed(1) + ' min in smoke</div>' +
       '</div>' +
       '<div class="brief-rnum ' + (detourBetter ? 'is-clean' : 'is-smoke') + '">' +
         '<span>Clean detour</span>' +
-        '<strong>' + SNAP.routes.detour.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.detour.durationMin.toFixed(1) + ' min</strong>' +
+        '<strong>' + rts.detour.distanceKm.toFixed(2) + ' km · ' + rts.detour.durationMin.toFixed(1) + ' min</strong>' +
         '<div>' + d.exposureMin.toFixed(1) + ' min in smoke</div>' +
       '</div>';
 
@@ -671,26 +750,37 @@
       : (d.exposureMin === s.exposureMin
         ? 'Real road geometries; tie (' + s.exposureMin.toFixed(1) + ' min), shortest preferred'
         : 'Real road geometries; shortest cleaner by ' + shortSaved.toFixed(1) + ' min');
-    const refTag = isTop ? '' : ' (Dhanbad C-1 ref)';
-    const cp = state.cpcbNearest;
+    const refTag = isTop ? '' : ' (' + city.shortName + ' ref)';
+    const cpcbLocal = isTop || isLiveForSelected(state.cpcbClusterId);
+    const cp = cpcbLocal ? state.cpcbNearest : (city.cpcb.nearestValid || null);
+    const cpWarn = cpcbLocal ? state.cpcbWarning : (city.cpcb.warning || '');
     const cpVal = cp
       ? 'NAQI ' + cp.aqi + ' · PM2.5 ' + (cp.pollutants && cp.pollutants.pm25 !== undefined ? cp.pollutants.pm25 : '—') + ' · ' + Number(cp.distFromDhanbadRefKm).toFixed(2) + ' km'
       : 'No valid station';
     const cpNote = (cp ? cp.name + ' (' + Number(cp.distFromDhanbadRefKm).toFixed(2) + ' km)' : '—') +
       '; non-GoI proxy, 0–500 PM2.5 sub-index contributing to NAQI' +
-      (state.cpcbWarning ? '. WARNING: ' + state.cpcbWarning : '') +
-      (isTop || isLiveForSelected(state.cpcbClusterId) ? '' : refTag);
+      (cpWarn ? '. WARNING: ' + cpWarn : '') +
+      (cpcbLocal ? '' : refTag);
+    const wpStatus = wp.status === 'UNAVAILABLE' || !Number.isFinite(wp.totalPopulation) ? 'UNAVAILABLE' : 'ESTIMATE';
+    const wpVal = wpStatus === 'ESTIMATE'
+      ? wp.totalPopulation.toLocaleString() + ' (' + wp.areaKm2 + ' km²)'
+      : 'UNAVAILABLE';
+    const wpNote = wpStatus === 'ESTIMATE'
+      ? 'Saved polygon estimate (' + (wp.dataSource || 'WorldPop') + '); not re-queried on wind slider rotation' + refTag + '.'
+      : (wp.dataSource || 'WorldPop API unavailable for this city — zero fake numbers shown.');
+    const modelLocal = isTop || isLiveForSelected(state.modelAqiClusterId);
+    const dispModel = modelLocal ? state.modelAqi : city.modelAqi;
 
     const sources = [
       ['NASA FIRMS VIIRS N20', state.firmsStatus, state.allFiresCount.toLocaleString() + ' India / ' + SNAP.counts.viirsCsvTotal.toLocaleString() + ' CSV', formatUtcShort(SNAP.timestamps.viirsLatestUtc), 'South Asia 24h NRT; filtered by simplified 136-vertex India boundary polygon (drops PK/MM/BT border points and may omit tiny coastal edges).'],
       ['NASA FIRMS MODIS C6.1', state.firmsStatus, (SNAP.counts.modisIndiaPolygon || SNAP.counts.modisIndiaBbox) + ' India / ' + SNAP.counts.modisCsvTotal + ' CSV', formatUtcShort(SNAP.timestamps.modisLatestUtc), state.dualCount + ' dual-confirmed clusters; selected cluster: ' + (cl.confidenceReason || '')],
-      ['Open-Meteo Wind', state.windStatus, state.windSpeedKmh.toFixed(1) + ' km/h from ' + Math.round(state.windFromDeg) + '°', state.windTime, formatGustLine() + '; drives downwind 2D smoke cone sector.'],
-      ['Open-Meteo Air Quality', state.modelAqiStatus, 'US AQI ' + state.modelAqi.usAqi + ' · PM2.5 ' + Number(state.modelAqi.pm25).toFixed(1) + ' µg/m³', state.modelAqi.time, 'Grid model output (NOT a ground sensor)' + (isTop || isLiveForSelected(state.modelAqiClusterId) ? '' : refTag) + '.'],
-      ['CPCB Community Proxy', state.cpcbStatus, cpVal, cp ? formatUtcShort(cp.hour) : '—', cpNote],
-      ['OSM Overpass', 'CACHED', SNAP.counts.overpassNamedPlaces + ' named sites (' + state.affectedReceptors.length + ' in cone)', SNAP.capturedLabel, 'Real school/hospital/clinic names and positions (zero invented headcounts)' + refTag + '.'],
-      ['OSRM Driving Routes', 'CACHED', 'Short ' + SNAP.routes.shortest.distanceKm + ' km / Detour ' + SNAP.routes.detour.distanceKm + ' km', SNAP.capturedLabel, osrmNote + refTag + '.'],
-      ['WorldPop v3 (2025)', 'ESTIMATE', SNAP.worldPop.totalPopulation.toLocaleString() + ' (' + SNAP.worldPop.areaKm2 + ' km²)', '2025 grid', 'Saved SSE polygon estimate (Global2 R2025A, 100 m); not re-queried on wind slider rotation' + refTag + '.'],
-      ['NDMA SACHET CAP', 'CACHED', SNAP.ndma.matches.length + ' matches / ' + SNAP.ndma.totalLinks + ' links', SNAP.capturedLabel, SNAP.ndma.message],
+      ['Open-Meteo Wind', windDisp.status, windDisp.speedKmh.toFixed(1) + ' km/h from ' + Math.round(windDisp.fromDeg) + '°', windDisp.time, formatGustLine(windDisp) + '; drives downwind 2D smoke cone sector.'],
+      ['Open-Meteo Air Quality', modelLocal ? state.modelAqiStatus : 'MODEL', 'US AQI ' + dispModel.usAqi + ' · PM2.5 ' + Number(dispModel.pm25).toFixed(1) + ' µg/m³', dispModel.time, 'Grid model output (NOT a ground sensor)' + (modelLocal ? '' : refTag) + '.'],
+      ['CPCB Community Proxy', cpcbLocal ? state.cpcbStatus : 'CACHED', cpVal, cp ? formatUtcShort(cp.hour) : '—', cpNote],
+      ['OSM Overpass', 'CACHED', city.places.length + ' named sites (' + state.affectedReceptors.length + ' in cone)', SNAP.capturedLabel, 'Real school/hospital/clinic names and positions (zero invented headcounts)' + refTag + '.'],
+      ['OSRM Driving Routes', 'CACHED', 'Short ' + rts.shortest.distanceKm + ' km / Detour ' + rts.detour.distanceKm + ' km', SNAP.capturedLabel, osrmNote + refTag + '.'],
+      ['WorldPop v3 (2025)', wpStatus, wpVal, wpStatus === 'ESTIMATE' ? '2025 grid' : '—', wpNote],
+      ['NDMA SACHET CAP', 'CACHED', city.ndma.matches.length + ' matches / ' + city.ndma.totalLinks + ' links', SNAP.capturedLabel, city.ndma.message],
       ['IMD INSAT-3D IR1', 'CACHED', '679.5 KiB (695,774 B) weather image', SNAP.capturedLabel, 'mausam.imd.gov.in cloud/IR context thumbnail cached locally.'],
       ['MOSDAC INSAT Fire/MIR', 'BLOCKED', 'Timeout — no fire layer', SNAP.capturedLabel, 'Architecture note only; zero fake fire points shown.'],
     ];
@@ -1089,9 +1179,11 @@
       ? { minX: 6, maxX: size.x - 6, minY: 6, maxY: size.y - 6 }
       : { minX: 300, maxX: size.x - 314, minY: 14, maxY: size.y - 158 };
 
+    const rts = activeRoutes();
+    const city = activeCity();
     const detourBetter = state.detourScore.exposureMin < state.shortScore.exposureMin;
-    const detCoords = SNAP.routes.detour.coords;
-    const shoCoords = SNAP.routes.shortest.coords;
+    const detCoords = rts.detour.coords;
+    const shoCoords = rts.shortest.coords;
     const detAnchorLL = detCoords[Math.floor(detCoords.length * 0.58)] || routeMidpoint(detCoords);
     const shoAnchorLL = shoCoords[Math.floor(shoCoords.length * 0.22)] || routeMidpoint(shoCoords);
 
@@ -1106,8 +1198,8 @@
         leaderColor: detourBetter ? 'rgba(34, 197, 94, 0.85)' : 'rgba(239, 68, 68, 0.85)',
         html:
           '<div class="map-route-card ' + (detourBetter ? 'is-detour' : 'is-short') + '">' +
-            '<strong>' + (detourBetter ? 'Clean detour' : 'Northern detour') + '</strong>' +
-            '<span>' + SNAP.routes.detour.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.detour.durationMin.toFixed(1) + ' min</span>' +
+            '<strong>' + (detourBetter ? 'Clean detour' : 'Detour route') + '</strong>' +
+            '<span>' + rts.detour.distanceKm.toFixed(2) + ' km · ' + rts.detour.durationMin.toFixed(1) + ' min</span>' +
             '<small>' + state.detourScore.exposureMin.toFixed(1) + ' min smoke · ' + (detourBetter ? 'Avoids cone' : 'Enters cone') + '</small>' +
           '</div>',
       },
@@ -1122,7 +1214,7 @@
         html:
           '<div class="map-route-card ' + (detourBetter ? 'is-short' : 'is-detour') + '">' +
             '<strong>' + (detourBetter ? 'Shortest route' : 'Shortest (cleaner)') + '</strong>' +
-            '<span>' + SNAP.routes.shortest.distanceKm.toFixed(2) + ' km · ' + SNAP.routes.shortest.durationMin.toFixed(1) + ' min</span>' +
+            '<span>' + rts.shortest.distanceKm.toFixed(2) + ' km · ' + rts.shortest.durationMin.toFixed(1) + ' min</span>' +
             '<small>' + state.shortScore.exposureMin.toFixed(1) + ' min smoke · ' + (detourBetter ? 'Through smoke' : 'Cleaner path') + '</small>' +
           '</div>',
       },
@@ -1150,9 +1242,9 @@
     });
 
     const extraDots = [
-      map.latLngToContainerPoint([SNAP.topCluster.centroidLat, SNAP.topCluster.centroidLon]),
-      map.latLngToContainerPoint(SNAP.routes.start),
-      map.latLngToContainerPoint(SNAP.routes.end),
+      map.latLngToContainerPoint([city.cluster.centroidLat, city.cluster.centroidLon]),
+      map.latLngToContainerPoint(rts.start),
+      map.latLngToContainerPoint(rts.end),
     ];
 
     placeCollisionAwareLabels(map, state.detourLayers.callouts, items, safe, extraDots);
@@ -1272,9 +1364,11 @@
     callouts.clearLayers();
     origin.clearLayers();
 
+    const rts = activeRoutes();
+    const city = activeCity();
     const detourBetter = state.detourScore.exposureMin < state.shortScore.exposureMin;
 
-    // Smoke cone (city scale, aligned with Dhanbad reference routes)
+    // Smoke cone (city scale, aligned with active city routes)
     L.polygon(state.refCone.polygon, {
       color: '#f59e0b',
       weight: 2,
@@ -1284,7 +1378,7 @@
     }).addTo(cone);
 
     // Detour polyline
-    L.polyline(SNAP.routes.detour.coords, {
+    L.polyline(rts.detour.coords, {
       color: detourBetter ? '#22c55e' : '#ef4444',
       weight: 4.5,
       opacity: 0.95,
@@ -1292,7 +1386,7 @@
     }).addTo(routes);
 
     // Shortest polyline
-    L.polyline(SNAP.routes.shortest.coords, {
+    L.polyline(rts.shortest.coords, {
       color: detourBetter ? '#ef4444' : '#22c55e',
       weight: 4.5,
       opacity: 0.92,
@@ -1300,14 +1394,14 @@
     }).addTo(routes);
 
     // Start & End pins
-    L.circleMarker(SNAP.routes.start, { radius: 6, color: '#ffffff', fillColor: '#38bdf8', fillOpacity: 1, weight: 2 })
-      .bindTooltip('Start').addTo(routes);
-    L.circleMarker(SNAP.routes.end, { radius: 6, color: '#ffffff', fillColor: '#22c55e', fillOpacity: 1, weight: 2 })
-      .bindTooltip('Destination').addTo(routes);
+    L.circleMarker(rts.start, { radius: 6, color: '#ffffff', fillColor: '#38bdf8', fillOpacity: 1, weight: 2 })
+      .bindTooltip('Start' + (rts.startLabel ? ': ' + escapeHtml(rts.startLabel) : '')).addTo(routes);
+    L.circleMarker(rts.end, { radius: 6, color: '#ffffff', fillColor: '#22c55e', fillOpacity: 1, weight: 2 })
+      .bindTooltip('Destination' + (rts.endLabel ? ': ' + escapeHtml(rts.endLabel) : '')).addTo(routes);
 
     // Affected site markers
     const affectedIds = new Set(state.affectedReceptors.map((r) => r.id));
-    for (const p of SNAP.places) {
+    for (const p of city.places) {
       if (affectedIds.has(p.id)) {
         const rec = state.affectedReceptors.find((r) => r.id === p.id);
         L.circleMarker([p.lat, p.lon], {
@@ -1329,7 +1423,7 @@
     }
 
     // Origin cluster glow
-    L.circleMarker([SNAP.topCluster.centroidLat, SNAP.topCluster.centroidLon], {
+    L.circleMarker([city.cluster.centroidLat, city.cluster.centroidLon], {
       radius: 16,
       color: '#ef4444',
       fillColor: '#ef4444',
@@ -1337,27 +1431,70 @@
       weight: 1,
       interactive: false,
     }).addTo(origin);
-    L.circleMarker([SNAP.topCluster.centroidLat, SNAP.topCluster.centroidLon], {
+    L.circleMarker([city.cluster.centroidLat, city.cluster.centroidLon], {
       radius: 7,
       color: '#f59e0b',
       fillColor: '#ef4444',
       fillOpacity: 1,
       weight: 2.2,
-    }).bindTooltip('Dhanbad C-1 centroid: ' + escapeHtml(SNAP.topCluster.regionName || SNAP.topCluster.id)).addTo(origin);
+    }).bindTooltip(escapeHtml(city.shortName) + ' ' + escapeHtml(shortClusterId(city.cluster.id)) + ' centroid: ' + escapeHtml(city.regionTitle || city.cluster.id)).addTo(origin);
 
     layoutDetourCallouts();
   }
 
   function fitDetourBounds() {
     if (!state.leafletOk || !state.detourMap) return;
-    const pts = SNAP.routes.shortest.coords
-      .concat(SNAP.routes.detour.coords)
+    const rts = activeRoutes();
+    const pts = rts.shortest.coords
+      .concat(rts.detour.coords)
       .concat(state.refCone.polygon);
     const bounds = L.latLngBounds(pts);
     const isDesktop = window.innerWidth > 980;
     state.detourMap.fitBounds(bounds, isDesktop
       ? { paddingTopLeft: [325, 48], paddingBottomRight: [325, 160] }
       : { paddingTopLeft: [20, 86], paddingBottomRight: [20, 34] });
+  }
+
+  function switchCity(cityKey) {
+    if (!SNAP.cities || !SNAP.cities[cityKey]) return;
+    state.cityKey = cityKey;
+    const city = activeCity();
+    state.selectedCluster = city.cluster;
+    state.windFromDeg = city.wind.fromDeg;
+    state.windSpeedKmh = city.wind.speedKmh;
+    state.windGustsKmh = Number.isFinite(city.wind.gustsKmh) ? city.wind.gustsKmh : null;
+    state.windGustsStatus = Number.isFinite(city.wind.gustsKmh) ? 'CACHED' : 'UNAVAILABLE';
+    state.windTime = city.wind.time;
+    state.windStatus = 'CACHED';
+    state.windClusterId = city.clusterId;
+    state.modelAqi = { ...city.modelAqi };
+    state.modelAqiStatus = 'MODEL';
+    state.modelAqiClusterId = city.clusterId;
+    state.cpcbNearest = city.cpcb.nearestValid ? { ...city.cpcb.nearestValid } : null;
+    state.cpcbNearestStale = city.cpcb.nearestStale ? { ...city.cpcb.nearestStale } : null;
+    state.cpcbIsDistant = Boolean(city.cpcb.isDistant);
+    state.cpcbTruncated = Boolean(city.cpcb.truncated);
+    state.cpcbWarning = city.cpcb.warning || '';
+    state.cpcbStatus = 'CACHED';
+    state.cpcbClusterId = city.clusterId;
+    state.liveSourcesCount = 0;
+    if ($('wind-dir-slider')) $('wind-dir-slider').value = String(Math.round(city.wind.fromDeg));
+
+    recomputeGeometry();
+    renderTopBar();
+    renderLivePanels();
+    renderDetourPanels();
+    renderBrief();
+    renderLiveMapLayers();
+    renderDetourMapLayers();
+
+    if (state.screen === 'live' && state.liveMap) {
+      state.zoomedCluster = true;
+      $('btn-india-view').hidden = false;
+      state.liveMap.flyTo([city.cluster.centroidLat - 0.035, city.cluster.centroidLon + 0.025], city.mapZoom || 11, { duration: 0.75 });
+    } else if (state.screen === 'detour' && state.detourMap) {
+      setTimeout(() => { state.detourMap.invalidateSize(); fitDetourBounds(); }, 60);
+    }
   }
 
   // Fallback canvas rendering if Leaflet CDN fails offline
@@ -1390,22 +1527,34 @@
   function drawFallbackDetour() {
     const canvas = $('fallback-map-detour');
     if (canvas.hidden) return;
+    const rts = activeRoutes();
+    const allPts = rts.shortest.coords.concat(rts.detour.coords).concat(state.refCone.polygon);
+    let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+    for (const p of allPts) {
+      if (p[0] < minLat) minLat = p[0];
+      if (p[0] > maxLat) maxLat = p[0];
+      if (p[1] < minLon) minLon = p[1];
+      if (p[1] > maxLon) maxLon = p[1];
+    }
+    const padLat = (maxLat - minLat) * 0.1 || 0.05;
+    const padLon = (maxLon - minLon) * 0.1 || 0.05;
+    minLat -= padLat; maxLat += padLat; minLon -= padLon; maxLon += padLon;
     const w = canvas.clientWidth || 600;
     const h = canvas.clientHeight || 400;
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, w, h);
-    const toX = (lon) => ((lon - 86.32) / (86.56 - 86.32)) * (w - 60) + 30;
-    const toY = (lat) => h - (((lat - 23.62) / (23.85 - 23.62)) * (h - 100) + 50);
+    const toX = (lon) => ((lon - minLon) / (maxLon - minLon)) * (w - 60) + 30;
+    const toY = (lat) => h - (((lat - minLat) / (maxLat - minLat)) * (h - 100) + 50);
     ctx.fillStyle = 'rgba(245,158,11,0.25)'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
     ctx.beginPath();
     state.refCone.polygon.forEach((p, i) => i ? ctx.lineTo(toX(p[1]), toY(p[0])) : ctx.moveTo(toX(p[1]), toY(p[0])));
     ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 4; ctx.beginPath();
-    SNAP.routes.detour.coords.forEach((p, i) => i ? ctx.lineTo(toX(p[1]), toY(p[0])) : ctx.moveTo(toX(p[1]), toY(p[0])));
+    rts.detour.coords.forEach((p, i) => i ? ctx.lineTo(toX(p[1]), toY(p[0])) : ctx.moveTo(toX(p[1]), toY(p[0])));
     ctx.stroke();
     ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.5; ctx.setLineDash([6, 4]); ctx.beginPath();
-    SNAP.routes.shortest.coords.forEach((p, i) => i ? ctx.lineTo(toX(p[1]), toY(p[0])) : ctx.moveTo(toX(p[1]), toY(p[0])));
+    rts.shortest.coords.forEach((p, i) => i ? ctx.lineTo(toX(p[1]), toY(p[0])) : ctx.moveTo(toX(p[1]), toY(p[0])));
     ctx.stroke(); ctx.setLineDash([]);
   }
 
@@ -1618,8 +1767,12 @@
   });
 
   $('btn-inspect-dhanbad').addEventListener('click', () => {
-    selectCluster(SNAP.topCluster, true);
+    selectCluster(activeCity().cluster, true);
   });
+
+  for (const btn of document.querySelectorAll('.city-btn')) {
+    btn.addEventListener('click', () => switchCity(btn.dataset.city));
+  }
 
   $('btn-india-view').addEventListener('click', () => {
     state.zoomedCluster = false;
@@ -1682,13 +1835,15 @@
   if (liveExpList) liveExpList.addEventListener('scroll', updateExposureScrollCue);
 
   $('btn-reset-wind').addEventListener('click', () => {
-    state.windFromDeg = SNAP.wind.fromDeg;
-    state.windSpeedKmh = SNAP.wind.speedKmh;
-    state.windGustsKmh = Number.isFinite(SNAP.wind.gustsKmh) ? SNAP.wind.gustsKmh : null;
-    state.windGustsStatus = Number.isFinite(SNAP.wind.gustsKmh) ? 'CACHED' : 'UNAVAILABLE';
+    const city = activeCity();
+    state.windFromDeg = city.wind.fromDeg;
+    state.windSpeedKmh = city.wind.speedKmh;
+    state.windGustsKmh = Number.isFinite(city.wind.gustsKmh) ? city.wind.gustsKmh : null;
+    state.windGustsStatus = Number.isFinite(city.wind.gustsKmh) ? 'CACHED' : 'UNAVAILABLE';
     state.windStatus = 'CACHED';
-    state.windTime = SNAP.wind.time;
-    $('wind-dir-slider').value = String(SNAP.wind.fromDeg);
+    state.windTime = city.wind.time;
+    state.windClusterId = city.clusterId;
+    $('wind-dir-slider').value = String(Math.round(city.wind.fromDeg));
     state.liveSourcesCount = [state.windStatus, state.modelAqiStatus, state.cpcbStatus]
       .filter((st) => st === 'LIVE').length;
     recomputeGeometry();

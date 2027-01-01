@@ -619,6 +619,66 @@
     return n + ' min';
   }
 
+  /**
+   * Resolve a city snapshot object from SNAP.cities while staying compatible with legacy single-city snapshots.
+   */
+  function resolveCitySnapshot(snap, cityKey) {
+    if (!snap) return null;
+    if (snap.cities && cityKey && snap.cities[cityKey]) return snap.cities[cityKey];
+    if (snap.cities && snap.defaultCityKey && snap.cities[snap.defaultCityKey]) return snap.cities[snap.defaultCityKey];
+    if (snap.cities) {
+      const firstKey = Object.keys(snap.cities)[0];
+      if (firstKey) return snap.cities[firstKey];
+    }
+    return {
+      key: 'dhanbad',
+      label: 'Dhanbad',
+      shortName: 'Dhanbad',
+      regionTitle: (snap.topCluster && snap.topCluster.regionName) || 'Dhanbad / Jharia Coalfield, Jharkhand',
+      regionBadge: 'Deep Pilot: Dhanbad',
+      inspectLabel: 'Inspect Dhanbad Cone',
+      clusterId: snap.topClusterId,
+      cluster: snap.topCluster,
+      wind: snap.wind,
+      modelAqi: snap.modelAqi,
+      places: snap.places,
+      routes: snap.routes,
+      ndma: snap.ndma,
+      cpcb: snap.cpcb,
+      worldPop: snap.worldPop,
+    };
+  }
+
+  /**
+   * Return the honest wind reading to display for a selected cluster.
+   * Prevents leaking one city's live wind reading onto another city/cluster after switching.
+   */
+  function resolveDisplayedWind(stateWind, cityWind, selectedClusterId) {
+    const matchesSelected = Boolean(stateWind && stateWind.clusterId && stateWind.clusterId === selectedClusterId);
+    if (matchesSelected) {
+      return {
+        speedKmh: stateWind.speedKmh,
+        fromDeg: stateWind.fromDeg,
+        gustsKmh: stateWind.gustsKmh,
+        gustsStatus: stateWind.gustsStatus,
+        time: stateWind.time,
+        status: stateWind.status,
+        isForSelected: true,
+      };
+    }
+    const cw = cityWind || {};
+    const hasGust = Number.isFinite(Number(cw.gustsKmh));
+    return {
+      speedKmh: Number(cw.speedKmh) || 0,
+      fromDeg: Number(cw.fromDeg) || 0,
+      gustsKmh: hasGust ? Number(cw.gustsKmh) : null,
+      gustsStatus: hasGust ? 'CACHED' : 'UNAVAILABLE',
+      time: cw.time || '',
+      status: 'CACHED',
+      isForSelected: false,
+    };
+  }
+
   return {
     parseCsv,
     haversineKm,
@@ -640,5 +700,7 @@
     extractLiveWind,
     localizeCompass,
     localizeEtaText,
+    resolveCitySnapshot,
+    resolveDisplayedWind,
   };
 });
