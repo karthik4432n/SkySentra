@@ -17,6 +17,7 @@ SkySentra is a static web prototype (**India Overview · Deep Pilot: Dhanbad**) 
 - **Live demo:** [https://karthik4432n.github.io/SkySentra/](https://karthik4432n.github.io/SkySentra/)
 - **Repository:** [https://github.com/karthik4432n/SkySentra](https://github.com/karthik4432n/SkySentra)
 - **Pitch deck:** [SkySentra-KAIROS.pptx](SkySentra-KAIROS.pptx) · [SkySentra-KAIROS.pdf](SkySentra-KAIROS.pdf)
+- **Demo video:** [SkySentra-Demo.mp4](SkySentra-Demo.mp4)
 
 ## Screenshots
 
